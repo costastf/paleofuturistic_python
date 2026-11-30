@@ -3,6 +3,22 @@ stages:
   - ci
   - publish
 
+# Which pipelines run at all (ADR-0067). A merge request gets a merge request pipeline, where
+# `changes:` compares against the target branch and `preflight` checks the commits the request
+# adds; a schedule runs; a branch with an open merge request gets no second pipeline for the
+# same commits; any other branch push runs a branch pipeline. Nothing matches a tag: the
+# release tag is created by `publish` once the push that carried the release has run, so a tag
+# pipeline would only build the deps image again. Without this block GitLab keeps a job with
+# no `rules:` out of merge request pipelines while a job with `rules:` can be in one, and
+# `secure` then needs a `build-deps-image` the pipeline does not have.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
 variables:
   # Recommended by uv's GitLab guide — hardlinks can't span GitLab's mount
   # boundaries, so downstream jobs that run `uv run` need copy mode.

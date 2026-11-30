@@ -132,6 +132,28 @@ hand, `container.publish --reuse` pulls a tag already in the registry instead of
 which trusts whoever pushed it.
 {%- endif %}
 
+{%- if git_hosting_service == 'gitlab' %}
+
+## Which pipelines run
+
+The `workflow:` block at the top of `.gitlab-ci.yml` decides whether a pipeline is created at
+all, before any job's own `rules:` are read (ADR-0067):
+
+| What happened | Pipeline | Jobs |
+| --- | --- | --- |
+| A merge request was opened or its source branch pushed | merge request pipeline | the deps image, `preflight` on the commits the request adds, `secure` when the request changes the dependency surface |
+| A push to a branch with no open merge request | branch pipeline | the deps image, `preflight`, `secure` when the push changed the dependency surface |
+| A push to a branch that is the source of an open merge request | none | the merge request pipeline already covers the commits |
+| A push to `{{ default_branch }}` | branch pipeline | the above, and `publish` |
+| A schedule | branch pipeline | the above, with `secure` regardless of what changed |
+| A tag | none | `publish` creates the release tag after the push that carried the release has run; a tag pipeline would only build the deps image again |
+
+A job with no `rules:` is in every pipeline the block admits. Without the block, GitLab keeps
+such a job out of merge request pipelines while a job with `rules:`, like `secure`, can still be
+in one, and the pipeline is refused because `secure` needs a `build-deps-image` it does not
+have.
+{%- endif %}
+
 ## The publish pipeline
 
 Every push to `{{ default_branch }}` runs one job, and the job publishes when the push carried a release: a

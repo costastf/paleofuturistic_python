@@ -129,5 +129,6 @@ nav:
       - ADR-0064 Every job that fetches logs in to the index: maintaining/decisions/0064-every-job-that-fetches-logs-in-to-the-index.md
       - ADR-0065 The deps build pulls a fenced base image with the index identity: maintaining/decisions/0065-the-deps-build-pulls-a-fenced-base-image-with-the-index-identity.md
       - ADR-0066 GitHub pushes the deps image where a variable says, and pulls it anonymously: maintaining/decisions/0066-github-pushes-the-deps-image-where-a-variable-says-and-pulls-it-anonymously.md
+      - ADR-0067 GitLab runs merge request pipelines, and one pipeline per commit: maintaining/decisions/0067-gitlab-runs-merge-request-pipelines-and-one-pipeline-per-commit.md
 
 copyright: Copyright &copy; 2024 <a href="https://schubergphilis.com/">Schuberg Philis</a>

@@ -888,8 +888,9 @@ def pipeline_jobs(project, host):
         pipeline = (project / '.github' / 'workflows' / 'continuous-integration.yaml').read_text(encoding='utf-8')
         return pipeline, set(yaml.safe_load(pipeline)['jobs'])
     pipeline = (project / '.gitlab-ci.yml').read_text(encoding='utf-8')
-    # `stages`, `variables` and `default` are GitLab's global keywords, not jobs.
-    return pipeline, {name for name in yaml.safe_load(pipeline) if name not in {'stages', 'variables', 'default'}}
+    # `stages`, `workflow`, `variables` and `default` are GitLab's global keywords, not jobs.
+    globals_ = {'stages', 'workflow', 'variables', 'default'}
+    return pipeline, {name for name in yaml.safe_load(pipeline) if name not in globals_}
 
 
 def invoked_tasks(pipeline):
