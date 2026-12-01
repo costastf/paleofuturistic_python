@@ -73,6 +73,24 @@ def test_ty_ignores_in_sbom_are_scoped_to_one_rule(generated_project):
         assert 'ty: ignore[invalid-type-form]' in line, f'a ty: ignore tag is not scoped to one rule: {line!r}'
 
 
+def test_every_command_a_task_runs_writes_utf_8(generated_project, monkeypatch):
+    """Loading the tasks sets `PYTHONIOENCODING` for every child, unless the user already did (ADR-0068).
+
+    The module reconfigures its own streams to UTF-8, which does nothing for the fresh Python
+    each tool runs in: on a Windows console that one follows the codepage, cp1252, and
+    complexipy's status ticks or pyscn's box drawing end the run with `UnicodeEncodeError`.
+    The first project on Windows carried the fix as a local patch to `execute`; here it is the
+    environment that is set, so the retried and the quiet commands get it too.
+    """
+    project, _ = generated_project
+    monkeypatch.delenv('PYTHONIOENCODING', raising=False)
+    load_generated_shared(project)
+    assert os.environ.get('PYTHONIOENCODING') == 'utf-8', 'the tools would write in the console codepage'
+    monkeypatch.setenv('PYTHONIOENCODING', 'cp1252')
+    load_generated_shared(project)
+    assert os.environ['PYTHONIOENCODING'] == 'cp1252', 'a value the user set was overridden'
+
+
 def test_workflow_cmd_is_executable(generated_project):
     """The polyglot launcher has the executable bit so `./workflow.cmd …` works on Unix."""
     project, _ = generated_project

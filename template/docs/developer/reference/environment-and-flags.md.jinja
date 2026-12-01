@@ -53,6 +53,7 @@ Nothing here needs setting for local work. Every one has a default or a reason t
 | `DOCKER_AUTH_CONFIG` | the GitLab runner | Credentials the runner pulls a job's own image with; set it at group level beside the two image names when they point at Artifactory. Kaniko does not read it, and no build sees it. |
 {%- endif %}
 | `NETRC` | `index.login` | Where the login writes the credentials, `~/.netrc` unless set; uv, pip and tox-uv read the same variable. Not yours to set in a pipeline. |
+| `PYTHONIOENCODING` | every command a task runs | Set to `utf-8` by the tasks for the tools they run, unless already set: a Windows console writes in its codepage, cp1252, and complexipy's status ticks or pyscn's box drawing would end a run with `UnicodeEncodeError` there (ADR-0068). Set it yourself to choose otherwise. |
 | `UV_PYTHON_INSTALL_MIRROR` | uv, during the tox matrix | Where uv downloads interpreters from, in place of GitHub's releases; a generic remote behind a fence. Set {% if git_hosting_service == 'gitlab' %}at group level{% else %}as a repository variable the workflows hand down{% endif %}; empty reads as unset. |
 {%- if git_hosting_service == 'github' %}
 | `GITHUB_REPOSITORY`, `GITHUB_ACTOR` | `container.publish`, in CI | Where to push the dependency image and who is pushing it, both injected by GitHub Actions. The image path is lowercased on the way through, ghcr.io rejecting uppercase while these preserve the repository's case. |

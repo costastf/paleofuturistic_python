@@ -44,6 +44,13 @@ for _stream in (sys.stdout, sys.stderr):
     if reconfigure is not None:
         reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
 
+# The same for every command a task runs (ADR-0068). The loop above fixes this interpreter's
+# streams only; each tool is a fresh Python whose stdout encoding follows the console, which on
+# a Windows console is cp1252, so complexipy's status ticks and pyscn's box drawing end the run
+# with `UnicodeEncodeError` there. Set in the environment rather than per call, so it reaches
+# the retried commands and the quiet ones too. A value already set is the user's and stays.
+os.environ.setdefault('PYTHONIOENCODING', 'utf-8')
+
 
 INDENT = '    '
 DEPTH: ContextVar[int] = ContextVar('logged_depth', default=0)
