@@ -1177,9 +1177,11 @@ endpoint. The first job inside the image runs <code>container.audit</code> and r
 trace.</p>
 <p>When a job fails instead, the first line of the failure names the half-set state, and the
 reference lists what each one means: <code>No fenced index configured; nothing to log in to.</code> means
-<code>UV_DEFAULT_INDEX</code> did not reach the job; a 401 on the first package means the index is set
-and nothing minted credentials, which is the audience or the project key missing; a failed
-exchange prints Artifactory's answer, which names a provider or audience it does not know.</p>
+<code>UV_DEFAULT_INDEX</code> did not reach the job, and a warning before it that names <code>UV_DEFAULT_INDEX</code>
+means the credentials did reach it; a 401 on the first package with no such warning means the
+index is set and nothing minted credentials, which is the audience or the project key missing;
+a failed exchange prints Artifactory's answer, which names a provider or audience it does not
+know.</p>
 <h2 id="step-7-release-into-artifactory">Step 7 — Release into Artifactory</h2>
 <p>Make a change, cut the release and merge it, exactly as in <a href="from-zero-to-published-package.html">From zero to a published
 package</a>:</p>
