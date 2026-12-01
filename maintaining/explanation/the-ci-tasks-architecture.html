@@ -1071,6 +1071,16 @@ each doing different work depending on who is reading:</p>
 the task package. uv creates and syncs the virtualenv on the way through; the vendored Invoke
 means there is nothing to install first. No global installs, and no second copy of the
 launcher to keep in step.</p>
+<p>The pre-commit hooks are the one place that runs the launcher's command rather than the
+launcher. pre-commit does not hand an entry to a shell: it reads the shebang of the entry's
+first word and starts that interpreter, so <code>./workflow.cmd verify</code> becomes
+<code>/bin/sh ./workflow.cmd verify</code>, which runs on macOS, Linux and WSL and fails on Windows
+with <code>Executable /bin/sh not found</code>. Wrapping the entry in <code>sh -c</code> helps only where git put its
+own <code>sh</code> on PATH, which is a hook started by <code>git commit</code> and not a <code>pre-commit run</code> typed in
+PowerShell. So each entry in <code>.pre-commit-config.yaml</code> is the launcher's sh line, <code>uv run
+python _CI/lib/vendor/bin/invoke --search-root _CI</code>, followed by the task, and <code>uv</code> resolves
+on every system the launcher works on at all. An invariant reads that line from the launcher
+and holds every hook to it, so the copy cannot drift.</p>
 <h2 id="module-structure">Module structure</h2>
 <pre class="highlight"><code>_CI/tasks/
 ├── __init__.py          # Namespace aggregation + bootstrap pre-task wiring
