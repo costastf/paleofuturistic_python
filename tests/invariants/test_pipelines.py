@@ -157,7 +157,7 @@ def test_gitlab_deps_tag_reaches_kaniko_from_the_launcher(generated_project):
     assert plan['variables'].get('UV_NO_SYNC') == '1', 'the plan job installs every group to hash a file'
     deps = config['build-deps-image']
     assert {'job': 'plan-deps-image', 'artifacts': True} in deps['needs'], 'kaniko does not wait for the tag'
-    deps_job = pipeline.split('build-deps-image:', 1)[1].split('\npreflight:', 1)[0]
+    deps_job = pipeline.split('build-deps-image:', 1)[1].split('\nverify:', 1)[0]
     for forbidden in ('sha256sum', 'sed ', 'cut -c'):
         assert forbidden not in deps_job, f'the kaniko job still computes something with {forbidden!r}'
     assert '${CI_REGISTRY_IMAGE}:deps-${DEPS_TAG}' in deps_job, 'the kaniko job does not push to the computed tag'
@@ -329,7 +329,7 @@ def gitlab_audit_changes(project):
 
 
 def test_fork_pull_requests_run_the_same_gate_on_the_runners_image(generated_project):
-    """A pull request from a fork runs `preflight` with the same command, on a plain runner.
+    """A pull request from a fork runs `verify` with the same command, on a plain runner.
 
     `push` covers the repository's own branches; a fork's pushes land elsewhere. `pull_request`
     covers those, but its read-only token cannot push the deps image, so the image build is
@@ -348,8 +348,8 @@ def test_fork_pull_requests_run_the_same_gate_on_the_runners_image(generated_pro
     assert "github.event_name == 'push'" in workflow['jobs']['build-deps-image']['if'], (
         'the image build runs on a pull request event, whose token cannot push it'
     )
-    container, fork = fork_pair(workflow, 'preflight', 'preflight-from-fork')
-    gate = next(hook for hook in pre_commit_hooks(project) if hook['id'] == 'preflight')['entry']
+    container, fork = fork_pair(workflow, 'verify', 'verify-from-fork')
+    gate = next(hook for hook in pre_commit_hooks(project) if hook['id'] == 'verify')['entry']
     assert gate in run_commands(container)
     assert gate in run_commands(fork), f'the fork job runs {run_commands(fork)}, not the gate'
 
@@ -735,7 +735,7 @@ def test_every_builder_hands_the_builder_stage_its_credentials(generated_project
     assert 'hunter2' not in flags
     if cell['git_hosting_service'] == 'gitlab':
         pipeline = (project / '.gitlab-ci.yml').read_text(encoding='utf-8')
-        deps_job = pipeline.split('build-deps-image:', 1)[1].split('\npreflight:', 1)[0]
+        deps_job = pipeline.split('build-deps-image:', 1)[1].split('\nverify:', 1)[0]
         for name in configuration.DEPS_IMAGE_BUILD_ARGS:
             assert f'--build-arg={name}="${name}"' in deps_job, f'the kaniko job does not pass {name}'
     else:
@@ -767,9 +767,9 @@ def test_the_token_minting_jobs_name_the_audience_the_group_sets(generated_proje
 
 
 FETCHING_JOBS = {
-    'gitlab': (('.gitlab-ci.yml', 'preflight'), ('.gitlab-ci.yml', 'secure'), ('.gitlab-ci.yml', 'publish')),
+    'gitlab': (('.gitlab-ci.yml', 'verify'), ('.gitlab-ci.yml', 'secure'), ('.gitlab-ci.yml', 'publish')),
     'github': (
-        ('.github/workflows/continuous-integration.yaml', 'preflight'),
+        ('.github/workflows/continuous-integration.yaml', 'verify'),
         ('.github/workflows/security-audit.yaml', 'secure'),
         ('.github/workflows/publish.yaml', 'publish'),
     ),
@@ -805,7 +805,7 @@ def github_job_logs_in_first(path, config, name):
 
 
 def test_every_job_that_fetches_logs_in_to_the_index_first(generated_project):
-    """`preflight`, `secure` and `publish` run `index.login` before anything that may fetch (ADR-0064).
+    """`verify`, `secure` and `publish` run `index.login` before anything that may fetch (ADR-0064).
 
     The tox matrix installs an environment per interpreter, `uv build` fetches the build
     backend, and the audit resolves what it audits; behind a fence each needs the netrc the
@@ -826,7 +826,7 @@ def test_every_job_that_fetches_logs_in_to_the_index_first(generated_project):
 def test_the_deps_image_is_read_back_before_it_is_trusted(generated_project):
     """Every pipeline audits the pushed deps image: GitHub where it builds it, GitLab in the first job with Python.
 
-    The kaniko job cannot run the audit, so on GitLab it is the first thing `preflight` does
+    The kaniko job cannot run the audit, so on GitLab it is the first thing `verify` does
     inside the image it would otherwise trust unread.
     """
     project, cell = generated_project
@@ -839,9 +839,9 @@ def test_the_deps_image_is_read_back_before_it_is_trusted(generated_project):
         assert lines.index('./workflow.cmd container.audit') > lines.index('./workflow.cmd container.publish')
     else:
         pipeline = yaml.safe_load((project / '.gitlab-ci.yml').read_text(encoding='utf-8'))
-        script = pipeline['preflight']['script']
-        assert './workflow.cmd container.audit' in script, f'preflight does not audit the image it runs in: {script}'
-        assert script.index('./workflow.cmd container.audit') < script.index('./workflow.cmd preflight')
+        script = pipeline['verify']['script']
+        assert './workflow.cmd container.audit' in script, f'verify does not audit the image it runs in: {script}'
+        assert script.index('./workflow.cmd container.audit') < script.index('./workflow.cmd verify')
 
 
 def test_gitlab_credentials_are_environment_scoped(generated_project):
@@ -857,7 +857,7 @@ def test_gitlab_credentials_are_environment_scoped(generated_project):
 def test_no_ci_job_reruns_what_the_gate_already_covers(generated_project):
     """CI has one job for the checks, and it is the gate.
 
-    Separate lint, test and build jobs re-ran, in a different shape, work `preflight`
+    Separate lint, test and build jobs re-ran, in a different shape, work `verify`
     already covers — which is how a green push comes to meet a red pipeline: two lists of
     checks, one of them out of step. The cost of folding them in is the wall-clock their
     parallelism bought, not diagnosis; `run_steps` still reports every failure in one pass.
@@ -871,14 +871,14 @@ def test_no_ci_job_reruns_what_the_gate_already_covers(generated_project):
     # `lstrip('- ')` strips any run of those two characters rather than one list marker.
     forbidden = {'lint', 'test', 'build'}
     for command, task in invoked_tasks(pipeline):
-        assert task not in forbidden, f'{command!r} re-runs what preflight covers'
+        assert task not in forbidden, f'{command!r} re-runs what verify covers'
 
 
 # GitHub has two gate jobs, one per event shape (ADR-0041); both run the same command, which
 # `test_fork_pull_requests_run_the_same_gate_on_the_runners_image` asserts.
 PIPELINE_JOBS = {
-    'github': {'build-deps-image', 'preflight', 'preflight-from-fork'},
-    'gitlab': {'plan-deps-image', 'build-deps-image', 'preflight', 'secure', 'publish'},
+    'github': {'build-deps-image', 'verify', 'verify-from-fork'},
+    'gitlab': {'plan-deps-image', 'build-deps-image', 'verify', 'secure', 'publish'},
 }
 
 
@@ -942,20 +942,20 @@ def test_ci_hands_the_commit_check_the_range_it_cannot_infer(generated_project):
         workflow = yaml.safe_load(
             (project / '.github' / 'workflows' / 'continuous-integration.yaml').read_text(encoding='utf-8')
         )
-        for job_name in ('preflight', 'preflight-from-fork'):
-            assert_github_job_hands_over_the_range(workflow['jobs'][job_name], job_name, './workflow.cmd preflight')
+        for job_name in ('verify', 'verify-from-fork'):
+            assert_github_job_hands_over_the_range(workflow['jobs'][job_name], job_name, './workflow.cmd verify')
     else:
-        job = yaml.safe_load((project / '.gitlab-ci.yml').read_text(encoding='utf-8'))['preflight']
-        assert job['variables']['GIT_DEPTH'] == 0, 'the preflight job clones a depth no range can resolve in'
+        job = yaml.safe_load((project / '.gitlab-ci.yml').read_text(encoding='utf-8'))['verify']
+        assert job['variables']['GIT_DEPTH'] == 0, 'the verify job clones a depth no range can resolve in'
         exported = '\n'.join(job['before_script'])
         for ref in COMMIT_RANGE_REFS:
-            assert f'export {ref}=' in exported, f'the preflight job does not export {ref}'
+            assert f'export {ref}=' in exported, f'the verify job does not export {ref}'
     parent = yaml.safe_load((REPO_ROOT / '.github' / 'workflows' / 'template-matrix.yaml').read_text(encoding='utf-8'))
     assert_github_job_hands_over_the_range(parent['jobs']['lint'], 'the parent lint job', './workflow.cmd lint')
 
 
 def test_ci_runs_the_same_gate_as_the_pre_push_hook(generated_project):
-    """CI's preflight job runs the identical command the pre-push hook does.
+    """CI's verify job runs the identical command the pre-push hook does.
 
     This is the property that stops local and remote from disagreeing: a badge that is stale in
     the pipeline would have failed the push, so the pipeline is a backstop rather than the
@@ -964,16 +964,16 @@ def test_ci_runs_the_same_gate_as_the_pre_push_hook(generated_project):
     usefully do.
     """
     project, cell = generated_project
-    gate = next(hook for hook in pre_commit_hooks(project) if hook['id'] == 'preflight')
+    gate = next(hook for hook in pre_commit_hooks(project) if hook['id'] == 'verify')
     command = gate['entry']
     if cell['git_hosting_service'] == 'github':
         workflow = yaml.safe_load(
             (project / '.github' / 'workflows' / 'continuous-integration.yaml').read_text(encoding='utf-8')
         )
-        job = workflow['jobs']['preflight']
+        job = workflow['jobs']['verify']
         commands = [step.get('run') for step in job['steps']]
-        assert job['permissions']['contents'] == 'read', 'the preflight job can write to the repository'
+        assert job['permissions']['contents'] == 'read', 'the verify job can write to the repository'
     else:
         pipeline = yaml.safe_load((project / '.gitlab-ci.yml').read_text(encoding='utf-8'))
-        commands = pipeline['preflight']['script']
+        commands = pipeline['verify']['script']
     assert command in commands, f'no CI job runs {command!r}; it runs {commands}'

@@ -65,7 +65,7 @@ Publishing, with a PEP 740 attestation per file that anyone can verify. See
 ## Continuous integration
 
 The project ships a {% if git_hosting_service == 'github' %}GitHub Actions workflow{% else %}GitLab CI pipeline{% endif %}
-that runs one job, `./workflow.cmd preflight`, the same command the pre-push hook runs — format,
+that runs one job, `./workflow.cmd verify`, the same command the pre-push hook runs — format,
 lint, ty, the commit messages, the docs build, pyscn, the tox matrix over your Python version
 range, the wheel and the derived files — so CI and your machine never disagree.
 

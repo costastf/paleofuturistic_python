@@ -18,7 +18,7 @@ copier:
 2. Performs a three-way merge against your current files.
 3. Applies the result, flagging conflicts for manual resolution.
 
-Review the changes with `git diff`, run `./workflow.cmd format && ./workflow.cmd preflight`, and commit when happy.
+Review the changes with `git diff`, run `./workflow.cmd format && ./workflow.cmd verify`, and commit when happy.
 
 ## When questions have changed
 
@@ -46,13 +46,13 @@ After the update:
 This change adds a question and three checks:
 
 - **`repository_url`** is asked once, with a suggestion built from the host, your email's local part and the slug. Accept or correct it to get `[project.urls]` (PyPI's sidebar links); clear it to skip. `copier update --defaults` takes the suggestion without asking, so check the result before committing.
-- **New gates.** `lint.pyproject` (validate-pyproject) runs on commits that stage `pyproject.toml` and in `preflight`; `build.package` now runs `twine check --strict` and `check-wheel-contents`. A `pyproject.toml` you edited may fail the first run. The error names the field; fix it rather than skip the gate.
+- **New gates.** `lint.pyproject` (validate-pyproject) runs on commits that stage `pyproject.toml` and in `verify`; `build.package` now runs `twine check --strict` and `check-wheel-contents`. A `pyproject.toml` you edited may fail the first run. The error names the field; fix it rather than skip the gate.
 - **New dependency group** `build`, and new pins in `lint` and `security`. Run `uv lock` after the update and commit `uv.lock` with it.
 - **Publishing.** The publish job now signs PEP 740 attestations. On GitLab it also requests `id_tokens:`, and PyPI needs a Trusted Publisher registered for the project (the new *Set up Trusted Publishing* how-to). If you publish with `UV_PUBLISH_*` credentials, nothing changes: that path uploads without attestations.
 
 ## Upgrading past the fork pull-request coverage
 
-On GitHub, `continuous-integration.yaml` and `security-audit.yaml` now trigger on `pull_request` as well as `push`. A pull request from a fork runs the gate, and the audit when it touches the dependency surface, in a job that installs the dependencies with uv on the runner because a fork's token cannot push the deps image. Pull requests from your own branches run nothing on the new trigger, since the push already did. After updating, require the `Preflight` check in branch protection; the [hardening how-to](harden-github-repository.md) has the details. See [ADR-0041](../../maintaining/decisions/0041-fork-pull-requests-run-the-gate-on-the-runners-image.md).
+On GitHub, `continuous-integration.yaml` and `security-audit.yaml` now trigger on `pull_request` as well as `push`. A pull request from a fork runs the gate, and the audit when it touches the dependency surface, in a job that installs the dependencies with uv on the runner because a fork's token cannot push the deps image. Pull requests from your own branches run nothing on the new trigger, since the push already did. After updating, require the `Verify` check in branch protection; the [hardening how-to](harden-github-repository.md) has the details. See [ADR-0041](../../maintaining/decisions/0041-fork-pull-requests-run-the-gate-on-the-runners-image.md).
 
 ## Upgrading past the default-branch question
 
@@ -60,7 +60,7 @@ On GitHub, `continuous-integration.yaml` and `security-audit.yaml` now trigger o
 
 ## Upgrading past the `grade` rename
 
-The pyscn tasks answer to `grade` instead of `quality`: `./workflow.cmd grade`, `grade.pyscn`, `grade.pyscn-analyze` and `grade.pyscn-check`. The module moved with them, `_CI/tasks/quality.py` to `_CI/tasks/grade.py`, and so did the dependency group, `quality` to `grade`. After the update, `uv lock` records the new group name, and a `quality.py` left behind under `_CI/tasks/` is yours to delete: nothing imports it. Only your own scripts or notes that spelled the old command or group need the new name; the hooks and the pipelines run `preflight`, which never named either.
+The pyscn tasks answer to `grade` instead of `quality`: `./workflow.cmd grade`, `grade.pyscn`, `grade.pyscn-analyze` and `grade.pyscn-check`. The module moved with them, `_CI/tasks/quality.py` to `_CI/tasks/grade.py`, and so did the dependency group, `quality` to `grade`. After the update, `uv lock` records the new group name, and a `quality.py` left behind under `_CI/tasks/` is yours to delete: nothing imports it. Only your own scripts or notes that spelled the old command or group need the new name; the hooks and the pipelines run `verify`, which never named either.
 
 ## Upgrading past the one-sequence publish
 
@@ -72,7 +72,7 @@ On GitHub, `build-deps-image` no longer reuses a tag that already exists in the 
 
 ## Upgrading past the exported commit range
 
-The shipped `Preflight` jobs fetch full history and export `PRE_COMMIT_FROM_REF` and `PRE_COMMIT_TO_REF`, so `lint.commitizen` checks a pull request's commits, or what a push added, instead of the one commit a shallow checkout holds. A CI job of your own that runs the gate needs the same two things, `fetch-depth: 0` on the checkout and the two variables from the event, or it checks only the tip and, on a pull request, only the merge commit, which commitizen accepts. See [ADR-0053](../../maintaining/decisions/0053-ci-hands-the-commit-check-the-range-it-cannot-infer.md).
+The shipped `Verify` jobs fetch full history and export `PRE_COMMIT_FROM_REF` and `PRE_COMMIT_TO_REF`, so `lint.commitizen` checks a pull request's commits, or what a push added, instead of the one commit a shallow checkout holds. A CI job of your own that runs the gate needs the same two things, `fetch-depth: 0` on the checkout and the two variables from the event, or it checks only the tip and, on a pull request, only the merge commit, which commitizen accepts. See [ADR-0053](../../maintaining/decisions/0053-ci-hands-the-commit-check-the-range-it-cannot-infer.md).
 
 ## Upgrading past the UTC quarantine boundary
 

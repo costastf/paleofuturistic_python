@@ -59,10 +59,10 @@ Produces a wheel and an sdist under `dist/`. You can `uv pip install dist/<your-
 ## Step 5 — Fill in the badges, once
 
 ```bash
-./workflow.cmd preflight --write
+./workflow.cmd verify --write
 ```
 
-`preflight` is the gate: formatting, the linters, the type checker, your commit messages, the
+`verify` is the gate: formatting, the linters, the type checker, your commit messages, the
 docs build, pyscn, the test matrix on every interpreter in your range, the wheel, and the README
 badges against what those tools just measured. The pre-push hook and the CI pipeline run it bare, where it compares and fails on
 anything out of date.
@@ -76,7 +76,7 @@ Run it once more after you add the remote:
 
 ```bash
 git remote add origin <your-repository-url>
-./workflow.cmd preflight --write
+./workflow.cmd verify --write
 ```
 
 The build badge's URL is derived from `origin`, so until there is one it stays
@@ -86,7 +86,7 @@ placeholder surviving once `origin` is set, which is this exact situation.
 
 ## You're ready
 
-You now have the loop you'll run hundreds of times: write code, `format`, and `preflight`
+You now have the loop you'll run hundreds of times: write code, `format`, and `verify`
 before you push. The individual commands above are there for when you want one tool's answer on
 its own. Places to go next:
 

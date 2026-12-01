@@ -60,17 +60,17 @@ def pre_commit(context: Context) -> None:
     """Run the commit-stage hooks exactly as git will run them.
 
     A dry run of your next commit: pre-commit's own view of the staged files, through the
-    installed configuration. So it exercises what `preflight.staged` alone does not — that the
+    installed configuration. So it exercises what `verify.staged` alone does not — that the
     `files:` filters select what you think, that `SKIP` is honoured, and that the other
     commit-stage hooks run.
 
     Nothing here writes; the hooks report, and `./workflow.cmd format` applies formatting. Nor
     is it the full check: ty, commitizen, the docs build, pyscn, the matrix and the derived
-    files are on pre-push, and `./workflow.cmd preflight` runs everything.
+    files are on pre-push, and `./workflow.cmd verify` runs everything.
 
     There is no whole-tree flag: the staged bundle reads the index rather than taking
     filenames, so there is nothing for `--all-files` to widen (ADR-0022). `./workflow.cmd
-    preflight` checks every file in the project, which is what the whole backlog after
+    verify` checks every file in the project, which is what the whole backlog after
     installing hooks or a `copier update` calls for.
 
     Args:
@@ -263,7 +263,7 @@ def refresh_deps(context: Context, boundary: str = '') -> None:
     before = locked_versions()
     execute(context, 'uv lock --upgrade')
     report_transitive_moves(moved, before, locked_versions())
-    print('Run `./workflow.cmd preflight` and commit pyproject.toml and uv.lock together.')
+    print('Run `./workflow.cmd verify` and commit pyproject.toml and uv.lock together.')
 
 
 @task

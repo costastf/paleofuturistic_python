@@ -86,7 +86,7 @@ Your commit message and SBOM security overrides are also checked before landing 
 Now run:
 
 ```bash
-./workflow.cmd preflight --write
+./workflow.cmd verify --write
 ```
 
 This is a more robust check on your project.
@@ -100,8 +100,8 @@ A fresh project needs the `--write` on first run to set the badges to a correct 
 The default use is without that flag.
 Then it will fail on stale badges.
 
-Next to that, preflight runs pytest over all Python interpreters (with tox) and checks if the documentation renders correctly.
-Preflight is also the command that executes before making a git push; more on that later.
+Next to that, `verify` runs pytest over all Python interpreters (with tox) and checks if the documentation renders correctly.
+`verify` is also the command that executes before making a git push; more on that later.
 
 ## Step 4 — See the docs
 
@@ -112,7 +112,7 @@ Run the following command:
 ```
 
 A browser tab opens with the generated project's documentation — its own Diátaxis-structured site, ready to extend.
-The badges should reflect the state of your project if you just ran `preflight`.
+The badges should reflect the state of your project if you just ran `verify`.
 (The build badge should still be grey for now, because it will point to the state of your CI/CD system configured later.)
 
 ## Step 5 — Commit using Conventional Commits

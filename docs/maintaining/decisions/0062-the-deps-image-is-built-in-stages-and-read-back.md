@@ -33,7 +33,7 @@ command is in the list because its presence in the final image is the surest sig
 boundary was lost, whatever the arguments were. The task reads through the container engine
 when one holds the image, and through the registry API otherwise, with a standard-library
 client that mints a bearer token from the first 401. GitHub runs it in the build job right
-after the push; GitLab's kaniko job cannot, so `preflight` runs it first, inside the image.
+after the push; GitLab's kaniko job cannot, so `verify` runs it first, inside the image.
 
 The parent's matured cell builds the generated image and audits it, which proves the stage
 boundary on every push to the template, with no secret in play.

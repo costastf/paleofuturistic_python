@@ -1,4 +1,4 @@
-"""Invariants over the QA gate: the preflight registry, the hooks, the badges and the coverage scope."""
+"""Invariants over the QA gate: the verify registry, the hooks, the badges and the coverage scope."""
 
 # The gate is the largest subject the suite reads, and one module per subject is the rule.
 # pylint: disable=too-many-lines
@@ -59,7 +59,7 @@ def test_scaffold_test_sanity_marker_present(generated_project):
 
 
 def test_pyproject_validation_is_a_per_file_gate_and_part_of_lint(generated_project):
-    """validate-pyproject runs from the commit hook, `preflight`, and the `lint` aggregator."""
+    """validate-pyproject runs from the commit hook, `verify`, and the `lint` aggregator."""
     project, _ = generated_project
     assert registry_steps(project).get('pyproject') == 'PER_FILE', 'pyproject validation is not a per-file step'
     lint_py = (project / '_CI' / 'tasks' / 'lint.py').read_text(encoding='utf-8')
@@ -81,15 +81,15 @@ def test_commit_stage_is_one_invocation_of_the_per_file_steps(generated_project)
         hook for hook in pre_commit_hooks(project) if 'pre-commit' in hook_stages(hook) and invoked_task(hook)
     ]
     invoked = sorted(invoked_task(hook) for hook in code_hooks)
-    assert invoked == ['preflight.staged', 'secure.validate-overrides'], (
+    assert invoked == ['secure.validate-overrides', 'verify.staged'], (
         f'the commit stage runs {invoked}, so it no longer pays startup exactly once for the code checks'
     )
-    staged = next(hook for hook in code_hooks if invoked_task(hook) == 'preflight.staged')
+    staged = next(hook for hook in code_hooks if invoked_task(hook) == 'verify.staged')
     # No filenames and no wrapper: the task reads the index itself, so this entry is the same
     # command a person would type. Handing over the list needed `sh -c … --paths="$*"`, since
     # Invoke reads a bare second filename as another task name.
     assert staged.get('pass_filenames') is False, 'the hook hands over a file list again'
-    assert staged['entry'] == './workflow.cmd preflight.staged', (
+    assert staged['entry'] == './workflow.cmd verify.staged', (
         f'the entry is not the bare command: {staged["entry"]!r}'
     )
 
@@ -107,7 +107,7 @@ def test_commit_stage_filter_is_the_union_of_the_steps_it_runs(generated_project
     project, _ = generated_project
     filters = per_file_step_filters(project)
     assert filters, 'the registry declares no per-file steps'
-    hook_filter = re.compile(hook_invoking(project, 'preflight.staged')['files'])
+    hook_filter = re.compile(hook_invoking(project, 'verify.staged')['files'])
     for path in STAGEABLE_PATHS:
         readers = steps_reading(filters, path)
         wakes = bool(hook_filter.search(path))
@@ -144,7 +144,7 @@ def test_whole_program_steps_are_never_scoped_to_a_diff(generated_project):
     for name in ('ty', 'commitizen', 'pyscn', 'tox', 'build', 'artifacts'):
         assert steps.get(name) == 'WHOLE_PROGRAM', f'{name} is declared {steps.get(name)!r}, not whole-program'
     commit_stage = {invoked_task(hook) for hook in pre_commit_hooks(project) if 'pre-commit' in hook_stages(hook)}
-    assert 'preflight' not in commit_stage, 'the whole-program bundle runs on every commit'
+    assert 'verify' not in commit_stage, 'the whole-program bundle runs on every commit'
 
 
 def test_path_taking_tasks_accept_a_paths_argument(generated_project):
@@ -164,17 +164,17 @@ def test_path_taking_tasks_accept_a_paths_argument(generated_project):
 def test_whole_program_gate_runs_on_pre_push_without_writing(generated_project):
     """The whole-program bundle gates pushes, not commits, and writes nothing tracked.
 
-    It needs no flag to be safe: `preflight` verifies by default and `--write` is opt-in, which
+    It needs no flag to be safe: `verify` only compares by default and `--write` is opt-in, which
     is the point of that inversion — the hook, the pipeline, and the command you type to
     reproduce a failure are all the same string.
     """
     project, _ = generated_project
     hooks = {hook['id']: hook for hook in pre_commit_hooks(project)}
-    gate = hooks['preflight']
-    assert gate['stages'] == ['pre-push'], f'preflight hook stages are {gate["stages"]}'
-    assert invoked_task(gate) == 'preflight', f'preflight hook runs {gate["entry"]!r}'
+    gate = hooks['verify']
+    assert gate['stages'] == ['pre-push'], f'verify hook stages are {gate["stages"]}'
+    assert invoked_task(gate) == 'verify', f'verify hook runs {gate["entry"]!r}'
     assert '--write' not in gate['entry'], f'the pre-push hook would rewrite tracked files: {gate["entry"]!r}'
-    # No `files:` either. `preflight` verifies README.md and pyproject.toml, so a filter over
+    # No `files:` either. `verify` checks README.md and pyproject.toml, so a filter over
     # source paths would skip the gate on a push carrying only those — which is exactly what
     # the recovery loop produces: `--write`, then commit the badges. CI would still run it.
     assert 'files' not in gate, f'the pre-push gate is narrowed and can be skipped: {gate.get("files")!r}'
@@ -220,8 +220,8 @@ def test_the_coverage_floor_is_enforced_where_it_was_measured(generated_project)
     aggregator = task_source(test_py, 'test')
     assert 'run_steps(pytest)' in aggregator, 'the aggregator no longer delegates to the same pytest task'
     assert 'tox' in registry_steps(project), 'the registry no longer runs the matrix'
-    preflight_py = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
-    imported_from_test = imported_names(preflight_py, '.test')
+    verify_py = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
+    imported_from_test = imported_names(verify_py, '.test')
     assert 'tox_matrix' in imported_from_test, (
         'the registry no longer runs the shared tox task, so the floor it enforces can drift'
     )
@@ -281,7 +281,7 @@ def other_coverage_commands(test_py, enforcing):
 
 
 def test_the_gate_offers_no_way_to_run_less_than_ci(generated_project):
-    """`preflight` takes no flag that trims what it runs, because CI runs this same command.
+    """`verify` takes no flag that trims what it runs, because CI runs this same command.
 
     A `--quick` that dropped the matrix would be a documented way to make local and CI
     disagree, and the obvious thing to reach for in a hurry. The knob that shortens the matrix
@@ -290,10 +290,10 @@ def test_the_gate_offers_no_way_to_run_less_than_ci(generated_project):
     runs a step no gate runs anywhere.
     """
     project, _ = generated_project
-    preflight_py = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
-    parameters = set(parameter_defaults(function_named(preflight_py, 'preflight')))
+    verify_py = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
+    parameters = set(parameter_defaults(function_named(verify_py, 'verify')))
     assert parameters == {'context', 'write', 'audit_dependencies'}, (
-        f'preflight grew a parameter that can change what it runs: {parameters}'
+        f'verify grew a parameter that can change what it runs: {parameters}'
     )
 
 
@@ -302,7 +302,7 @@ def test_a_failing_run_writes_no_derived_values(generated_project):
 
     Every step otherwise runs even after one fails, so a single run reports everything that is
     wrong. That is right for reporting and wrong for writing: a badge computed from a tree
-    whose checks just failed is a claim the tree does not support. Before this, `preflight`
+    whose checks just failed is a claim the tree does not support. Before this, `verify`
     would print "Updated build badge to passing" on a run that went on to fail, and write a
     grade-A pyscn badge over a project whose tests were red — the aggregator it replaced
     short-circuited instead, so this restores a property the template already had.
@@ -311,7 +311,7 @@ def test_a_failing_run_writes_no_derived_values(generated_project):
     write, and `secure.audit` being last means an advisory does not stop a badge from updating.
     """
     project, _ = generated_project
-    source = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
+    source = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
     body = function_source(source, 'run_scope')
     assert 'if failed and derived' in body, 'a failing run can still write derived values'
     # The writers have to be last for the skip to cover them; `artifacts` is the final
@@ -335,7 +335,7 @@ def test_no_automated_run_edits_source(generated_project):
     the concept of "fixing" is gone from the module.
     """
     project, _ = generated_project
-    source = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
+    source = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
     assert 'fixes_source' not in source, 'a step can write source again'
     assert 'ruff_format' not in source, 'the registry reaches the formatter again'
 
@@ -344,7 +344,7 @@ def test_no_automated_run_edits_source(generated_project):
     assert 'derived = step.write is not None' in source, 'the plan no longer marks which steps produce derived files'
 
     # And the hook asks for no fixing, because there is nothing to ask for.
-    hook = next(h for h in pre_commit_hooks(project) if invoked_task(h) == 'preflight.staged')
+    hook = next(h for h in pre_commit_hooks(project) if invoked_task(h) == 'verify.staged')
     assert '--fix' not in hook['entry'], f'the commit hook rewrites files again: {hook["entry"]!r}'
 
 
@@ -354,7 +354,7 @@ def test_running_the_hooks_by_hand_matches_what_git_will_do(generated_project):
     It passed `--all-files` unconditionally, so the command behaved differently from the hook it
     is named after. The flag then survived as an option, which was worse: the staged bundle
     passes no filenames and reads the index instead, so `pre-commit run --all-files` printed
-    "Nothing staged" and exited 0 — a whole-tree check that checked nothing. `preflight` is the
+    "Nothing staged" and exited 0 — a whole-tree check that checked nothing. `verify` is the
     command that covers every file.
     """
     project, _ = generated_project
@@ -367,7 +367,7 @@ def test_running_the_hooks_by_hand_matches_what_git_will_do(generated_project):
 
 
 def test_the_staged_bundle_defaults_to_what_is_staged(generated_project):
-    """`preflight.staged` with no paths checks the index, not the whole project.
+    """`verify.staged` with no paths checks the index, not the whole project.
 
     It used to fall back to every project path, so typing the command by hand swept everything
     — the opposite of what its name promises. The hook passes no filenames either: it invokes
@@ -375,8 +375,8 @@ def test_the_staged_bundle_defaults_to_what_is_staged(generated_project):
     the same place.
     """
     project, _ = generated_project
-    source = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
-    body = task_source(source, 'preflight.staged')
+    source = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
+    body = task_source(source, 'verify.staged')
     assert re.search(r'paths\s+or\s+staged_files\(', body), 'an explicit --paths no longer wins'
     assert 'Nothing staged' in body, 'an empty index is not reported'
 
@@ -391,7 +391,7 @@ def test_the_staged_bundle_defaults_to_what_is_staged(generated_project):
 
 
 def test_the_gate_renders_no_report_it_does_not_read(generated_project):
-    """`preflight` produces the JSON its derived values need, and no browsable report.
+    """`verify` produces the JSON its derived values need, and no browsable report.
 
     The rule, applied the same way to both tools that offer one. pyscn allows a single output
     format per run, so an HTML report there costs a whole second analysis; coverage renders one
@@ -490,7 +490,7 @@ def test_a_report_a_reader_would_misread_is_cleared_first(generated_project):
 
 
 def test_a_derived_value_that_cannot_be_written_fails_the_write(generated_project):
-    """`preflight --write` exits non-zero when a value survives the writing.
+    """`verify --write` exits non-zero when a value survives the writing.
 
     A reason survives `--write` only when the value could not be computed at all — its report
     missing, or unreadable. "Wrote nothing, exited 0" is the shape that lets a stale badge
@@ -498,7 +498,7 @@ def test_a_derived_value_that_cannot_be_written_fails_the_write(generated_projec
     hint about which command to run differs.
     """
     project, _ = generated_project
-    source = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
+    source = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
     body = function_source(source, 'artifacts')
     tail = body.split('for reason in reasons:', 1)[1]
     assert 'if not write:' in tail, 'both modes print the same hint'
@@ -558,7 +558,7 @@ def test_the_push_hook_names_every_check_it_runs(generated_project):
     added without either updating the string or deciding, explicitly, that it needs no name.
     """
     project, _ = generated_project
-    gate = hook_invoking(project, 'preflight')
+    gate = hook_invoking(project, 'verify')
     whole_program = [name for name, scope in registry_steps(project).items() if scope == 'WHOLE_PROGRAM']
     named = [name for name in whole_program if name != 'audit']
     unnamed = [name for name in named if name not in PUSH_HOOK_PHRASES]
@@ -594,7 +594,7 @@ def test_the_formatting_failure_names_a_command_you_can_paste(generated_project)
     prints the command instead of describing it. No flag was needed for that.
     """
     project, _ = generated_project
-    source = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
+    source = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
     body = function_source(source, 'formatting')
     assert '--paths=' in body, 'the fix hint is not scoped to what was checked'
     assert re.search(r'if\s+paths\b', body), 'a whole-project run is told to fix a path list it never had'
@@ -792,11 +792,11 @@ def test_the_gate_exits_non_zero_when_any_step_failed(generated_project):
     """`run_scope` accumulates failures, skips the writers after one, and exits non-zero.
 
     The three properties are one function's behaviour and were asserted by reading it. The exit
-    is the load-bearing one: `preflight` prints every failure and then, without this, reports
+    is the load-bearing one: `verify` prints every failure and then, without this, reports
     success — which is worse than not running at all, because the log says both things.
     """
     project, _ = generated_project
-    source = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
+    source = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
 
     ran: list[str] = []
 
@@ -811,7 +811,7 @@ def test_the_gate_exits_non_zero_when_any_step_failed(generated_project):
     def plan(steps):
         return lambda *_args, **_kwargs: steps
 
-    namespace = exec_from(source, 'run_scope', Context=object, FIX_COMMAND='./workflow.cmd preflight --write')
+    namespace = exec_from(source, 'run_scope', Context=object, FIX_COMMAND='./workflow.cmd verify --write')
 
     def run(steps):
         ran.clear()
@@ -841,7 +841,7 @@ def test_a_staged_path_that_cannot_be_forwarded_is_refused(generated_project, tm
     Without the raise the hook checks a subset of what was staged and passes.
     """
     project, _ = generated_project
-    source = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
+    source = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
     namespace = exec_from(source, 'staged_files', 'UNSAFE_IN_PATHS', Context=object, Path=Path)
     staged_files = namespace['staged_files']
 
@@ -1023,7 +1023,7 @@ def test_matrix_coverage_is_combined_before_anything_reads_it(generated_project)
 def test_only_what_measures_a_derived_value_may_write_it(generated_project):
     """A derived value is written by whatever produced the data behind it — and nothing else.
 
-    Not "only `preflight` writes", which was the earlier rule and too blunt. The coverage badge
+    Not "only `verify` writes", which was the earlier rule and too blunt. The coverage badge
     means coverage across every interpreter in `env_list`, so `test.tox` may write it: that is
     exactly what it measured. `test` and `test.coverage` measure one interpreter, so they may
     neither write it nor comment on it — a single-interpreter number is not the badge's
@@ -1054,8 +1054,8 @@ def test_only_what_measures_a_derived_value_may_write_it(generated_project):
     assert 'if env and write:' in tox_task, 'a narrowed matrix can still write the badge'
 
     # The registry runs the non-writing entry point, so a hook and a pipeline write nothing.
-    preflight = (tasks / 'preflight.py').read_text(encoding='utf-8')
-    assert 'check=tox_matrix' in preflight, 'the gate runs the writing task instead of the matrix'
+    verify = (tasks / 'verify.py').read_text(encoding='utf-8')
+    assert 'check=tox_matrix' in verify, 'the gate runs the writing task instead of the matrix'
 
     # pyscn measured the grade, so it may write the badge — but only when asked.
     grade = (tasks / 'grade.py').read_text(encoding='utf-8')
@@ -1115,7 +1115,7 @@ def test_the_ci_badge_is_the_hosts_own(generated_project):
 def test_readme_has_exactly_one_writer(generated_project):
     """Every write to README.md goes through `apply_badge`, so check mode cannot drift.
 
-    A `preflight` that verifies is only trustworthy if it compares against the same substitution the
+    A `verify` that verifies is only trustworthy if it compares against the same substitution the
     writer applies. A second module that rewrote a badge its own way would be invisible to the
     check — the badge would be updated by one code path and verified by another, which is the
     failure this whole shape exists to prevent.
@@ -1132,7 +1132,7 @@ def test_readme_has_exactly_one_writer(generated_project):
 def test_derived_values_are_computed_in_both_modes_by_one_function(generated_project):
     """Each derived value has a single updater that takes `write`, rather than a paired checker.
 
-    The generator and the gate being one function is what makes a verifying `preflight` mean
+    The generator and the gate being one function is what makes a verifying `verify` mean
     anything. Splitting them — a writer here, a verifier there — is exactly how a check ends up
     passing on a value the writer would have changed.
     """

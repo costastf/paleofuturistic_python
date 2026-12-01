@@ -29,7 +29,7 @@ The audit is triggered on the two axes it varies along:
   ratchet bump or a version bump does not fire a full audit of an untouched dependency set.
 
 Publishing is gated separately: `release.dist` audits before it builds, because that is the
-moment the outside world is exposed. `preflight --audit-dependencies` adds the step locally;
+moment the outside world is exposed. `verify --audit-dependencies` adds the step locally;
 the bare gate never runs it. In this repository's own matrix the audit rides with the matured
 cell only, so a transient advisory-service error fails one job instead of five.
 

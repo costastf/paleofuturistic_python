@@ -47,8 +47,8 @@ two image names work the same way.
   writes with the project registry's entry and, when the plan job named it, the base image's
   registry with the same identity. The builder stage of `Dockerfile.deps` is the only stage
   that sees the credentials; the pushed image carries the synced environment and no trace,
-  which `preflight` checks with `container.audit`.
-- **`preflight`, `secure` and `publish`** run `index.login` first, which exchanges the token
+  which `verify` checks with `container.audit`.
+- **`verify`, `secure` and `publish`** run `index.login` first, which exchanges the token
   and writes a netrc for the index host, so the tox matrix, `uv build` and the audit's
   resolution authenticate for the rest of the job. `publish` then fills `UV_PUBLISH_USERNAME`
   and `UV_PUBLISH_PASSWORD` beside the `UV_PUBLISH_URL` the group set.
@@ -65,7 +65,7 @@ two image names work the same way.
   for that pull. In the open they pull from `ghcr.io` with the workflow token; with
   `DEPS_IMAGE_REGISTRY` set the workflows leave both credentials empty, the runner skips the
   login, and the pull is anonymous, which the repository allows from inside the network.
-- **`preflight`, `secure` and `publish`** run `index.login` first, which mints and exchanges
+- **`verify`, `secure` and `publish`** run `index.login` first, which mints and exchanges
   the token and writes a netrc for the index host, so the tox matrix, `uv build` and the
   audit's resolution authenticate for the rest of the job. `publish` fills
   `UV_PUBLISH_USERNAME` and `UV_PUBLISH_PASSWORD` beside the `UV_PUBLISH_URL` secret.

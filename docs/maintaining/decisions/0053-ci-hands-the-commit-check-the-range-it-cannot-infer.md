@@ -25,13 +25,13 @@ push added, `github.event.before` to `github.sha`. The checkout fetches full his
 ends resolve. A first push to a branch has no before, so the task falls through to the
 tracking branch and then the tip, as before.
 
-On GitHub this is the parent's `lint` job and a generated project's two `Preflight` jobs. On
-GitLab a generated project's `preflight` job exports the merge request's diff base, else
+On GitHub this is the parent's `lint` job and a generated project's two `Verify` jobs. On
+GitLab a generated project's `verify` job exports the merge request's diff base, else
 the push's before, to the pipeline's commit, with `GIT_DEPTH: 0` for the same reason.
 
 ## Consequences
 
-- A pull request with one bad message among several fails `Preflight`, which is the job a
+- A pull request with one bad message among several fails `Verify`, which is the job a
   branch rule requires. A push of several commits is checked whole.
 - The first push of a new branch has an all-zero `before`, which resolves to nothing. The
   range reader then tries the remote's default branch by name, `origin/<default branch>`,

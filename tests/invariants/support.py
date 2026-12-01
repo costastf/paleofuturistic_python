@@ -556,13 +556,13 @@ def hook_invoking(project, task):
 def step_declarations(source):
     """Yield each `Step(...)` call in the STEPS registry as ``{argument: value node}``.
 
-    Read as source rather than imported: importing `preflight.py` would pull in invoke and every
+    Read as source rather than imported: importing `verify.py` would pull in invoke and every
     task module behind it, which this suite has no reason to install just to read a declaration.
     Keywords as well as positions: `Step('ty', scope=WHOLE_PROGRAM)` is the same declaration.
     """
     registry = steps_registry(parsed(source))
     if registry is None:
-        pytest.fail('preflight.py declares no STEPS registry')
+        pytest.fail('verify.py declares no STEPS registry')
     for call in registry.elts:
         assert isinstance(call, ast.Call), f'STEPS holds something other than a Step call: {ast.dump(call)}'
         yield call_arguments(call, ('name', 'scope'))
@@ -589,8 +589,8 @@ def call_arguments(call, positions):
 
 
 def registry_steps(project):
-    """Return ``{step name: scope}`` parsed out of the generated `_CI/tasks/preflight.py`."""
-    source = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
+    """Return ``{step name: scope}`` parsed out of the generated `_CI/tasks/verify.py`."""
+    source = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
     steps = {}
     for supplied in step_declarations(source):
         name, scope = supplied.get('name'), supplied.get('scope')
@@ -606,7 +606,7 @@ def per_file_step_filters(project):
     The pattern constants are read from the generated `configuration.py`, which is the one
     place they are declared, so this follows a filter that is renamed or tightened.
     """
-    source = (project / '_CI' / 'tasks' / 'preflight.py').read_text(encoding='utf-8')
+    source = (project / '_CI' / 'tasks' / 'verify.py').read_text(encoding='utf-8')
     constants = load_generated_configuration(project)
     filters = {}
     for supplied in step_declarations(source):

@@ -14,14 +14,14 @@ pipeline. This might be because of the only, except, or rules keywords.
 
 The pipeline file had no `workflow:` block, and GitLab's defaults then pull in two directions.
 A job with no `rules:` keeps the legacy default of `except: merge_requests`, so
-`plan-deps-image`, `build-deps-image` and `preflight` were left out of the merge request
+`plan-deps-image`, `build-deps-image` and `verify` were left out of the merge request
 pipeline. A job with `rules:` is evaluated against the merge request, and `secure` has a
 `changes:` rule that matched because the request updated `uv.lock`. GitLab therefore built a
 merge request pipeline holding `secure` alone, and refused it for needing a job it did not
 have. Every merge request that touches the dependency surface, which a template update
 always does, hit the same wall.
 
-`preflight` already read `CI_MERGE_REQUEST_DIFF_BASE_SHA` to check the commits a request
+`verify` already read `CI_MERGE_REQUEST_DIFF_BASE_SHA` to check the commits a request
 adds (ADR-0053), so the pipeline meant to run for merge requests and never said so. The
 GitHub workflows run on `push` and `pull_request` both; GitLab had the first half only.
 
@@ -42,7 +42,7 @@ workflow:
 ```
 
 With a `workflow:` block present, a job with no `rules:` is in every pipeline the block
-admits, so the deps image and `preflight` now run for a merge request and `secure` finds the
+admits, so the deps image and `verify` now run for a merge request and `secure` finds the
 job it needs. `changes:` in a merge request pipeline compares against the target branch,
 which is the comparison the audit's rule wanted. The schedule rule comes before the refusal
 so a scheduled audit on a branch with an open request is never suppressed.
@@ -68,7 +68,7 @@ the one that keeps `publish` on pushes to the default branch.
 ## References
 
 - [ADR-0053](0053-ci-hands-the-commit-check-the-range-it-cannot-infer.md), which gave
-  `preflight` the merge request's diff base to check against.
+  `verify` the merge request's diff base to check against.
 - [ADR-0049](0049-publish-is-one-sequence.md), the release tag's origin.
 - [GitLab: switch between branch pipelines and merge request pipelines](https://docs.gitlab.com/ci/yaml/workflow/#switch-between-branch-pipelines-and-merge-request-pipelines),
   the block's source.

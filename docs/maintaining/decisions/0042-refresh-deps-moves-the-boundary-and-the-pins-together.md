@@ -23,7 +23,7 @@ exists to make deliberate rather than permanent.
 It sets `exclude-newer` to today, or to `--boundary`, asks `uv tree --outdated` under the new
 date which direct pins have a newer release, rewrites those pins in place, and runs
 `uv lock --upgrade` for the rest. It prints every move, direct and transitive, and ends by
-saying to run `preflight` and commit `pyproject.toml` and `uv.lock` together. It does not
+saying to run `verify` and commit `pyproject.toml` and `uv.lock` together. It does not
 commit: the new versions have to pass the gate first, and what to do when they do not is the
 owner's call.
 

@@ -62,7 +62,7 @@ so when it uses the committed pin instead. Both are fine.
 
 ```bash
 cd my-widget
-./workflow.cmd preflight
+./workflow.cmd verify
 ```
 
 The first task syncs the environment from the lock, through the index. If your machine has no
@@ -139,7 +139,7 @@ git push -u origin main
 
 Every job that fetches logs in first and says so. On GitLab the plan job prints
 `Index credentials minted for widgets-ci at https://pkgs.example.com from the job ID token.`
-and hands them to the kaniko job; `preflight`, `secure` and `publish` each print
+and hands them to the kaniko job; `verify`, `secure` and `publish` each print
 `Logged in to pkgs.example.com as widgets-ci; credentials in /root/.netrc for this job.`
 before anything else. On GitHub the same lines appear, with the token minted from the Actions
 endpoint. The first job inside the image runs `container.audit` and reports no credential

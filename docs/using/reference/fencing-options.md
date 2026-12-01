@@ -75,7 +75,7 @@ is set, including the half-set states that fail in a way the log does not explai
 
 | Target | Unset | Set |
 | --- | --- | --- |
-| GitLab, GitHub | The tox matrix fetches each interpreter the deps image lacks from GitHub's releases. Behind a fence that fetch fails, and `preflight` with it, for every environment whose interpreter is missing. | uv fetches them from the mirror. Nothing else changes; in the open the variable is harmless. |
+| GitLab, GitHub | The tox matrix fetches each interpreter the deps image lacks from GitHub's releases. Behind a fence that fetch fails, and `verify` with it, for every environment whose interpreter is missing. | uv fetches them from the mirror. Nothing else changes; in the open the variable is harmless. |
 | Your machine | GitHub's releases, for `test.tox` and for the floor interpreter the first sync needs. | The mirror, for both. |
 | Generation | `uv lock` fetches the floor interpreter from GitHub if the machine lacks it. | From the mirror. |
 
@@ -160,8 +160,8 @@ is set, including the half-set states that fail in a way the log does not explai
 
 | Target | Kept | Dropped or rehosted |
 | --- | --- | --- |
-| GitLab, GitHub | `document.build` fetches the two inventories. With runner egress it works; inside the fence the fetch fails and `preflight` fails with it, because the build is part of the gate. | The build fetches nothing, or fetches the hosted copies; cross-references to the standard library and typing-extensions resolve only with the copies. |
-| Your machine | The same, on `document.build` and `preflight`. | The same. |
+| GitLab, GitHub | `document.build` fetches the two inventories. With runner egress it works; inside the fence the fetch fails and `verify` fails with it, because the build is part of the gate. | The build fetches nothing, or fetches the hosted copies; cross-references to the standard library and typing-extensions resolve only with the copies. |
+| Your machine | The same, on `document.build` and `verify`. | The same. |
 | Generation | Not read. | Not read. |
 
 ## Minted or stored credentials

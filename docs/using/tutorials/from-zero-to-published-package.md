@@ -47,26 +47,26 @@ Run the following commands in your project directory to connect to the remote
 
 ```bash
 git remote add origin git@github.com:your_handle/test_260708.git
-./workflow.cmd preflight --write
+./workflow.cmd verify --write
 git add README.md
 git commit -m "docs: point the build badge at the repository"
 git push -u origin main
 ```
 
-Preflight might fail if you did some more exotic edits than the example above.
+`verify` might fail if you did some more exotic edits than the example above.
 Don't worry.
 It will tell you what to fix; do that, commit and then try to push all.
-Note that preflight also runs as a QA gate before actually pushing.
+Note that `verify` also runs as a QA gate before actually pushing.
 
-The first preflight wrote the build badge to your README.
+The first `verify` run wrote the build badge to your README.
 It could not be written before now, because it's built from `git remote get-url origin`.
 This is the one badge you fill in 'by hand', once.
-The four others — version, Python, coverage and pyscn — are measured from your project, so `preflight --write` has been keeping them current since the first tutorial.
+The four others — version, Python, coverage and pyscn — are measured from your project, so `verify --write` has been keeping them current since the first tutorial.
 
 Go to your git remote.
 A couple of pipelines will have started running.
 For now only Continuous Integration is the interesting one.
-It runs the same preflight as before, this time where everyone can see its outcome.
+It runs the same `verify` as before, this time where everyone can see its outcome.
 
 ## Step 3 — Cut the release
 

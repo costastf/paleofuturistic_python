@@ -370,7 +370,7 @@ def note(reason: str | None) -> None:
     """Print a staleness reason from ``apply_badge``, if there is one.
 
     A derived value that could not be brought up to date is worth saying out loud without
-    failing the task that noticed. Only ``preflight`` treats the same reason as a failure.
+    failing the task that noticed. Only ``verify`` treats the same reason as a failure.
     """
     if reason:
         print(reason)

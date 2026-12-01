@@ -97,7 +97,7 @@ jobs:
 
   # The same audit for a pull request from a fork that touches the dependency surface, with
   # the dependencies installed at job time rather than read from the deps image. Same name
-  # as the job above, for the same reason `Preflight` is spelled twice in
+  # as the job above, for the same reason `Verify` is spelled twice in
   # continuous-integration.yaml.
   secure-from-fork:
     name: Security audit

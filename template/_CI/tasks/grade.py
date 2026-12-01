@@ -119,7 +119,7 @@ def pyscn_check(context: Context) -> None:
     Not the same judgment as the badge. This applies hard per-dimension thresholds — a function
     over the complexity limit, critical dead code, a dependency cycle — and fails. `analyze`
     computes a lenient aggregate and never fails: a module with a 16-branch function grades A
-    while this rejects it. So the two invocations in `preflight` are not a duplicate — one
+    while this rejects it. So the two invocations in `verify` are not a duplicate — one
     produces the grade the badge shows, the other decides whether the tree passes.
     """
 
@@ -134,11 +134,11 @@ def pyscn_analyze_only(context: Context, *, write: bool = False) -> None:
 def pyscn_json_report(context: Context) -> None:
     """Produce just the JSON report, which is all the badge is derived from.
 
-    The gate's path. An HTML report exists to be looked at, and nothing in `preflight` or a hook
+    The gate's path. An HTML report exists to be looked at, and nothing in `verify` or a hook
     looks at one, so a second full analysis and a second summary table would buy nothing.
     `grade.pyscn-analyze` opens what it produces, which is where that is worth paying for.
 
-    The badge is not written here: `preflight` owns every write to a tracked file, so verifying
+    The badge is not written here: `verify` owns every write to a tracked file, so verifying
     can compare all of them together.
     """
     clear_pyscn_reports()

@@ -26,7 +26,7 @@ Where a row says *index*, read PyPI (`pypi.org` and `files.pythonhosted.org`) in
 | `secure.sbom`, `secure.sbom-extract`, `secure.sbom-validate`, `secure.validate-overrides` | The SBOM is composed from the installed metadata and `uv.lock`; the schema is bundled. |
 | `develop.pre-commit-install`, `develop.pre-commit`, `develop.pylock` | Local hooks; `uv export` reads the lock. |
 | `document.serve` | Serves the site on localhost; the inventories `document.build` fetches are cached by then. |
-| `preflight.staged` | The per-file checks above, on staged files. |
+| `verify.staged` | The per-file checks above, on staged files. |
 | `release.validate`, `release.bump`, `release.changelog`, `release.clean` | `release.validate` runs `git fetch origin`, the one exception: it reaches the git host. The others run commitizen on the tree. |
 | `index.login`, `container.tag` in the open | Both say there is no fence and stop. |
 
@@ -34,7 +34,7 @@ Where a row says *index*, read PyPI (`pypi.org` and `files.pythonhosted.org`) in
 
 | Command | In the open | Behind the fence |
 | --- | --- | --- |
-| `test.tox`, `preflight.tox` | *Index*, for an environment per interpreter in `env_list` (uv's cache serves what it has); *interpreters* the machine lacks. | The same, through the two variables; the netrc `index.login` wrote supplies the credentials. |
+| `test.tox`, `verify.tox` | *Index*, for an environment per interpreter in `env_list` (uv's cache serves what it has); *interpreters* the machine lacks. | The same, through the two variables; the netrc `index.login` wrote supplies the credentials. |
 | `build`, `build.package` | *Index*, for the `uv_build` backend if the cache lacks it. | The same. |
 | `document.build`, and `document` or `document.all`, which build first | `docs.python.org` and `typing-extensions.readthedocs.io`, for the two object inventories `properdocs.yml` names. | Unchanged, and unreachable from inside a network fence: drop or rehost the two `inventories` entries. |
 | `secure.audit` | `pypi.org`, the advisory API, once per package; `--no-deps --disable-pip` keep it off the *index*. | Unchanged. Nothing proxies the advisory API; the audit needs egress to `pypi.org` or runs where it has it. |
@@ -44,7 +44,7 @@ Where a row says *index*, read PyPI (`pypi.org` and `files.pythonhosted.org`) in
 | `container.build` | `ghcr.io`, the base image; *index* inside the build. | The base image from the docker remote the project's `base-image` names, logged in with the index identity when that remote is on the index host, or `ghcr.io` if none; *index* through the credentials the builder stage is given. |
 | `container.publish` | `container.build`, then the project registry, `ghcr.io` on GitHub or `CI_REGISTRY` on GitLab, for the push and, with `--reuse`, the manifest check. | The same, plus *Artifactory* for the credentials; on GitHub `DEPS_IMAGE_REGISTRY` in place of `ghcr.io` when set. |
 | `container.audit` | The container engine, locally; in a pipeline without one, the project registry through the registry API. | Unchanged, or `DEPS_IMAGE_REGISTRY` anonymously on GitHub. |
-| `preflight` | The union of `document.build`, `preflight.tox` and `build`; `--audit-dependencies` adds `secure.audit`. | The same union, through the fence. |
+| `verify` | The union of `document.build`, `verify.tox` and `build`; `--audit-dependencies` adds `secure.audit`. | The same union, through the fence. |
 
 ## Commands that publish
 
@@ -66,7 +66,7 @@ Every job pulls its image from the registry named in the pipeline, and every job
 | --- | --- |
 | `plan-deps-image` | `docker.io`, for `python:3-slim`, or the docker remote `PYTHON_IMAGE` names at group level; *index*, for `pip install uv` (`PIP_INDEX_URL` behind the fence); *Artifactory*, to mint the build's credentials when the fence is set. |
 | `build-deps-image` | `gcr.io`, for the kaniko executor image, or the docker remote `KANIKO_IMAGE` names; the base image, from `ghcr.io` or the docker remote, with the index identity when the remote is on the index host; *index* inside the build; `CI_REGISTRY`, for the push. |
-| `preflight` | `CI_REGISTRY`, for the deps image and for `container.audit`; *Artifactory* for `index.login`; then everything `preflight` reaches above. |
+| `verify` | `CI_REGISTRY`, for the deps image and for `container.audit`; *Artifactory* for `index.login`; then everything `verify` reaches above. |
 | `secure` | `CI_REGISTRY`; *Artifactory* for `index.login`; `pypi.org` for the advisory API. |
 | `publish` | `CI_REGISTRY`; *Artifactory* for `index.login` and the upload credentials; the GitLab API for the tag; Sigstore in the open; `upload.pypi.org` or `UV_PUBLISH_URL`. |
 
@@ -77,8 +77,8 @@ Every job fetches the actions it uses from `github.com`, and `setup-uv` download
 | Job | Workflow | Reaches |
 | --- | --- | --- |
 | `build-deps-image` | every workflow that needs the image | `github.com`, for the actions; `releases.astral.sh` or `UV_MANIFEST_FILE`, for uv; the base image, from `ghcr.io` or the docker remote, with the index identity when the remote is on the index host; *index* inside the build; the *deps registry*, for the push; *Artifactory*, for the credentials when the fence is set. |
-| `preflight` | `continuous-integration.yaml` | The *deps registry*, for the deps image; *Artifactory* for `index.login`; then everything `preflight` reaches above. |
-| `preflight-from-fork` | `continuous-integration.yaml` | `github.com` for the actions, `releases.astral.sh` for uv; *index* and *interpreters* at job time, with no fence credentials; then `preflight`. |
+| `verify` | `continuous-integration.yaml` | The *deps registry*, for the deps image; *Artifactory* for `index.login`; then everything `verify` reaches above. |
+| `verify-from-fork` | `continuous-integration.yaml` | `github.com` for the actions, `releases.astral.sh` for uv; *index* and *interpreters* at job time, with no fence credentials; then `verify`. |
 | `secure`, `secure-from-fork` | `security-audit.yaml` | As the two above, then `pypi.org` for the advisory API. |
 | `publish` | `publish.yaml` | The *deps registry*; *Artifactory* for `index.login` and the upload credentials; `api.github.com` for the tag and the provenance attestation; Sigstore in the open; `upload.pypi.org` or `UV_PUBLISH_URL`. |
 | `deploy-docs` | `pages.yaml`, when Pages is integrated | The *deps registry*; `document.build`'s two inventory hosts; `git push` of `gh-pages`; `api.github.com` for the Pages build. |

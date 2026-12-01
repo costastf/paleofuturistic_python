@@ -23,7 +23,7 @@ PIPELINE_SOURCES = {
 }
 ALWAYS = {'CI_DEFAULT_BRANCH': 'main'}
 CLAUSE = re.compile(r'^\$(\w+)(?: == (?:"([^"]*)"|\$(\w+)))?$')
-GATE = {'plan-deps-image', 'build-deps-image', 'preflight', 'secure'}
+GATE = {'plan-deps-image', 'build-deps-image', 'verify', 'secure'}
 EXPECTED = {
     'a merge request': GATE,
     'a push to a branch': GATE,

@@ -18,7 +18,7 @@ Centralized constants shared across task modules:
 | Constant | Purpose |
 |----------|---------|
 | `PATHS` | Standard directories targeted by linters/formatters: `src/ _CI/tasks/ tests/` |
-| `CODE_FILES`, `SRC_FILES`, `PYPROJECT_FILES` | Path filters of the per-file preflight steps: which staged files each step accepts. `PYPROJECT_FILES` is why the commit hook runs `lint.pyproject` only when `pyproject.toml` is staged |
+| `CODE_FILES`, `SRC_FILES`, `PYPROJECT_FILES` | Path filters of the per-file verify steps: which staged files each step accepts. `PYPROJECT_FILES` is why the commit hook runs `lint.pyproject` only when `pyproject.toml` is staged |
 | `PROJECT_NAME` | The package slug, used for the SBOM path and the build-environment component |
 | `SECURITY_OVERRIDE_ENV` | Environment variable name for security audit overrides |
 | `SECURITY_OVERRIDES_FILE` | `.security-overrides`, the committed suppression list |
@@ -92,7 +92,7 @@ registry is the index host or one of its subdomains: an engine logs in before it
 `container.audit` makes sure of it: it reads the pushed image's configuration back and fails
 on any history line or environment entry naming an argument, the sync command or the netrc.
 {% if git_hosting_service == 'github' %}The `build-deps-image` job runs it right after the
-push.{% else %}The kaniko job cannot run it, having no Python, so `preflight` runs it first
+push.{% else %}The kaniko job cannot run it, having no Python, so `verify` runs it first
 thing inside the image it was handed, through the registry API with the job token.{% endif %}
 
 **The tag is content-addressed.** `deps_image_tag()` hashes the lockfile, `Dockerfile.deps`
@@ -141,8 +141,8 @@ all, before any job's own `rules:` are read (ADR-0067):
 
 | What happened | Pipeline | Jobs |
 | --- | --- | --- |
-| A merge request was opened or its source branch pushed | merge request pipeline | the deps image, `preflight` on the commits the request adds, `secure` when the request changes the dependency surface |
-| A push to a branch with no open merge request | branch pipeline | the deps image, `preflight`, `secure` when the push changed the dependency surface |
+| A merge request was opened or its source branch pushed | merge request pipeline | the deps image, `verify` on the commits the request adds, `secure` when the request changes the dependency surface |
+| A push to a branch with no open merge request | branch pipeline | the deps image, `verify`, `secure` when the push changed the dependency surface |
 | A push to a branch that is the source of an open merge request | none | the merge request pipeline already covers the commits |
 | A push to `{{ default_branch }}` | branch pipeline | the above, and `publish` |
 | A schedule | branch pipeline | the above, with `secure` regardless of what changed |
@@ -214,7 +214,7 @@ _CI/
     document.py        ProperDocs documentation
     format_.py         Ruff formatting + import sorting
     lint.py            Ruff, validate-pyproject, pylint, ty, complexipy, commitizen
-    preflight.py       The step registry: every check, its scope, and its tier
+    verify.py       The step registry: every check, its scope, and its tier
     grade.py           pyscn analysis
     release.py         Version bump, changelog, PEP 740 attestations, publish
     sbom.py            CycloneDX SBOM composition

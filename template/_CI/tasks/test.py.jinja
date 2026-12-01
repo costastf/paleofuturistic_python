@@ -14,7 +14,7 @@ from .shared import apply_badge, execute, logged, note, open_target, run_steps
 COVERAGE_REPORT = Path('reports/coverage.json')
 # What a single-interpreter run writes instead. `COVERAGE_REPORT` means the union across
 # `env_list` — the badge and the ratchet read it by name — so nothing measuring one interpreter
-# may write it. See the scope paragraph in `preflight.py`.
+# may write it. See the scope paragraph in `verify.py`.
 LOCAL_COVERAGE_REPORT = Path('reports/coverage.local.json')
 PYPROJECT = Path('pyproject.toml')
 SCAFFOLD_TEST_FILE = Path('tests/test_{{ project_slug }}.py')
@@ -85,7 +85,7 @@ def ratchet_fail_under(*, write: bool = True) -> str | None:
 
     Args:
         write: Update pyproject.toml. When False, report what would change and touch nothing,
-            which is how ``preflight`` gates a push on a bump nobody committed.
+            which is how ``verify`` gates a push on a bump nobody committed.
 
     Returns:
         None when ``fail_under`` is already where it belongs, else a one-line reason it is not.
@@ -185,7 +185,7 @@ def coverage(context: Context) -> None:
     """Show coverage in the terminal and render the browsable report.
 
     Whatever the last run measured: one interpreter after `test.pytest`, the union across the
-    matrix after `test.tox`. The HTML report comes from here; `preflight` produces only the
+    matrix after `test.tox`. The HTML report comes from here; `verify` produces only the
     JSON it reads, nothing in a gate opening a report. The JSON written here goes to
     `reports/coverage.local.json`, because what this measured depends on what ran last and the
     plain name means the union.
@@ -295,11 +295,11 @@ def combine_coverage(context: Context, *, scope: str = '') -> None:
     execute(context, f'uv run coverage json -o {COVERAGE_REPORT}')
 
 
-@logged('preflight.tox')
+@logged('verify.tox')
 def tox_matrix(context: Context, env: str = '') -> None:
     """Run the matrix and combine its coverage, touching no derived value.
 
-    The gate's path, and why there are two: `preflight` runs this, and `preflight` without
+    The gate's path, and why there are two: `verify` runs this, and `verify` without
     `--write` must write nothing tracked, while the `test.tox` task reports on the coverage
     badge and can write it. `grade.pyscn-analyze` and `pyscn_json_report` split likewise.
 
@@ -331,7 +331,7 @@ def tox(context: Context, env: str = '', write: bool = False) -> None:
     the badge and, with `--write`, update it.
 
     Without the flag it says whether the badge and the ratchet still match, and carries on
-    regardless: this is not a gate, `preflight` is. The report calls the same function the gate
+    regardless: this is not a gate, `verify` is. The report calls the same function the gate
     calls with `write=False`, so the two cannot disagree about what stale means.
 
     Args:
@@ -345,7 +345,7 @@ def tox(context: Context, env: str = '', write: bool = False) -> None:
     if env and write:
         print('--write needs the full matrix: the coverage badge means coverage across every')
         print(f'interpreter in env_list, and --env={env} measures one. Drop --env, or use')
-        print('`./workflow.cmd preflight --write`.')
+        print('`./workflow.cmd verify --write`.')
         raise SystemExit(1)
     tox_matrix(context, env=env)
     if env:
@@ -362,7 +362,7 @@ def test(context: Context) -> None:
 
     One interpreter, the one the active virtualenv resolved to. No badge is written or
     commented on: the badge means coverage across `env_list`, which this did not measure.
-    `test.tox` measures that; `preflight` fails on a stale badge.
+    `test.tox` measures that; `verify` fails on a stale badge.
     """
     run_steps(pytest)(context)
 

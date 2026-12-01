@@ -7,7 +7,7 @@ The template ships four test entry points; pick the one that matches the level o
 | Command | Scope |
 |---------|-------|
 | `./workflow.cmd test.invariants` | Fast pytest layer — generates each matrix cell once and asserts structural invariants (no inner toolchain). Best signal-per-second. |
-| `./workflow.cmd test` | Generate the template with default context and run the inner QA cycle: `preflight --write`, then the bare `preflight` to prove the tree it wrote passes the read-only gate. |
+| `./workflow.cmd test` | Generate the template with default context and run the inner QA cycle: `verify --write`, then the bare `verify` to prove the tree it wrote passes the read-only gate. |
 | `./workflow.cmd test.combo --git-hosting-service <github\|gitlab> [--no-integrate-pages] [--mature]` | Same as `test`, but for one explicit matrix cell. Use to reproduce a single CI failure locally, or add `--mature` to exercise a day-two project — see [Why a matured cell](#why-a-matured-cell) below. |
 | `./workflow.cmd test.matrix` | Run every cell `_CI/tasks/configuration.py`'s `qa_cells()` defines: the four-cell cartesian product (git host × Pages) plus one matured cell. Per-cell logs land in `reports/matrix/`. Defaults to sequential — CI parallelizes by fanning out across runners instead. |
 

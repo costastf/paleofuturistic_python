@@ -5,7 +5,7 @@ What a project generated from this template does about each specification on the
 deciding whether the template fits. Every generated project ships its own copy of this table,
 written for that project's settings, under *Developer → Reference → Packaging specifications*.
 
-"Gate" means a check that fails `./workflow.cmd preflight`, and so the pre-push hook and the
+"Gate" means a check that fails `./workflow.cmd verify`, and so the pre-push hook and the
 pipeline. The template's own test suite (`tests/test_packaging_specs.py`) builds a generated
 project and checks its sdist and wheel against these specs on every template change.
 

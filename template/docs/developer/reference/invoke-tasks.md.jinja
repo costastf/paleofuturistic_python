@@ -12,7 +12,7 @@ The shortcuts below resolve to a namespace's default task (the one added with `d
 | Task | Default of | What it does |
 | --- | --- | --- |
 | `bootstrap` | `bootstrap.all` | First-run setup; idempotent. Pass `--force` to re-run. |
-| `preflight` | `preflight.all` | **Everything, then the derived files.** The one to run before opening a pull request. |
+| `verify` | `verify.all` | **Everything, then the derived files.** The one to run before opening a pull request. |
 | `format` | `format.all` | Ruff format + import sort. `--paths="<paths>"` limits it to files you name; the commit hook prints that command scoped to whatever it just checked. |
 | `lint` | `lint.all` | Runs ruff, the formatting check, validate-pyproject, pylint, ty, complexipy, commitizen. |
 | `test` | `test.all` | pytest with coverage and xdist. |
@@ -24,12 +24,12 @@ The shortcuts below resolve to a namespace's default task (the one added with `d
 | `container` | `container.publish` | Build deps image; in CI pushes to the registry. |
 | `index` | `index.login` | Log the job in to the organisation's package index, when there is one; a no-op in the open. |
 
-## `preflight` — the one command that does it all
+## `verify` — the one command that does it all
 
 | Task | Args | What it does |
 | --- | --- | --- |
-| `preflight` | `--write`, `--audit-dependencies` | Verify formatting, lint, `pyproject.toml` against the packaging specs, type-check, the commit messages this push adds, the docs build, pyscn, the full tox matrix, the wheel and sdist, and the README badges plus the coverage ratchet against what the tools just measured — failing with everything out of date. This bare command is what the pre-push hook and the CI pipeline run. `--write` updates the badges and the ratchet instead of comparing them; it is opt-in because a command named for an inspection should not modify the tree. Never edits source either way — unformatted code fails and points at `format`. `--audit-dependencies` adds the pip-audit run, off by default because its answer depends on the advisory database rather than on your tree. |
-| `preflight.staged` | `--paths="<paths>"` | Only the checks that can be judged from the given files alone, and by default only the files you have staged. What the pre-commit hook runs. Reports rather than fixes, like every other entry point — unformatted code names `format`. |
+| `verify` | `--write`, `--audit-dependencies` | Verify formatting, lint, `pyproject.toml` against the packaging specs, type-check, the commit messages this push adds, the docs build, pyscn, the full tox matrix, the wheel and sdist, and the README badges plus the coverage ratchet against what the tools just measured — failing with everything out of date. This bare command is what the pre-push hook and the CI pipeline run. `--write` updates the badges and the ratchet instead of comparing them; it is opt-in because a command named for an inspection should not modify the tree. Never edits source either way — unformatted code fails and points at `format`. `--audit-dependencies` adds the pip-audit run, off by default because its answer depends on the advisory database rather than on your tree. |
+| `verify.staged` | `--paths="<paths>"` | Only the checks that can be judged from the given files alone, and by default only the files you have staged. What the pre-commit hook runs. Reports rather than fixes, like every other entry point — unformatted code names `format`. |
 
 It checks four badges fully: coverage and pyscn from the reports the run just produced, and
 version and Python range from `pyproject.toml`. The fifth, the CI badge, is *written* by
@@ -39,10 +39,10 @@ contributor whose remote is a fork — their fix would point your badge at their
 gate does ask is narrower and answerable from the tree: whether the shipped placeholder is still
 there once `origin` resolves, which means nobody has written it yet.
 {% if git_hosting_service == 'github' %}GitHub{% else %}GitLab{% endif %} renders the status
-itself once the URL is right, so run `preflight --write` after `git remote add origin …` and
+itself once the URL is right, so run `verify --write` after `git remote add origin …` and
 commit the README.
 
-Both read one registry, `STEPS` in `_CI/tasks/preflight.py`, so a check added there reaches
+Both read one registry, `STEPS` in `_CI/tasks/verify.py`, so a check added there reaches
 its tier without editing three files; [Design principles](../explanation/design-principles.md#the-qa-gate)
 explains the split.
 
@@ -55,7 +55,7 @@ Neither mode edits your code. Formatting is verified here and fixed by `./workfl
 named for the mutation it performs: a command you run before opening a pull request should not
 reformat something you never looked at and fold it into your commit.
 
-The bare `preflight` is what the pre-push hook and the entire CI pipeline run, so reproducing a
+The bare `verify` is what the pre-push hook and the entire CI pipeline run, so reproducing a
 pipeline failure means typing the command you see in the log. It does refresh `reports/` —
 pytest's coverage JSON and pyscn's analysis are the *inputs* it compares against, and both are
 gitignored. What it never touches is a tracked file.
@@ -66,18 +66,18 @@ gitignored. What it never touches is a tracked file.
 | --- | --- | --- |
 | `bootstrap` | `--force` | Run all bootstrap steps. Idempotent. Its own namespace, so `./workflow.cmd bootstrap`. |
 | `develop.pre-commit-install` | — | Install the hooks into `.git/hooks/` (all three stages at once). |
-| `develop.pre-commit` | — | A dry run of your next commit: the commit-stage hooks over the files you staged, run through pre-commit itself so it exercises the hook wiring (`files:` filters, `SKIP`, the entry itself), not just the checks. Read-only, like the hooks it runs. Not the full check either; `preflight` is what runs everything, including every file rather than the staged ones. |
+| `develop.pre-commit` | — | A dry run of your next commit: the commit-stage hooks over the files you staged, run through pre-commit itself so it exercises the hook wiring (`files:` filters, `SKIP`, the entry itself), not just the checks. Read-only, like the hooks it runs. Not the full check either; `verify` is what runs everything, including every file rather than the staged ones. |
 | `develop.pylock` | — | Export the locked environment, every group included, as a standard `reports/pylock.toml` (PEP 751) for tools that do not read `uv.lock`. See [Export a pylock file](../how-to/export-a-pylock-file.md). |
-| `develop.refresh-deps` | `--boundary=<YYYY-MM-DD>` | Raise `[tool.uv] exclude-newer` to today, move every exact pin in `pyproject.toml` to the newest release under the new date, and `uv lock --upgrade` the rest. Prints what moved and stops there: run `preflight`, then commit the date, the pins and `uv.lock` together. Leaves the `uv` pin to `develop.bump-uv`. `--boundary` sets another date. See [Dependency groups](dependency-groups.md#why-everything-is-pinned-and-what-bounds-the-rest). |
+| `develop.refresh-deps` | `--boundary=<YYYY-MM-DD>` | Raise `[tool.uv] exclude-newer` to today, move every exact pin in `pyproject.toml` to the newest release under the new date, and `uv lock --upgrade` the rest. Prints what moved and stops there: run `verify`, then commit the date, the pins and `uv.lock` together. Leaves the `uv` pin to `develop.bump-uv`. `--boundary` sets another date. See [Dependency groups](dependency-groups.md#why-everything-is-pinned-and-what-bounds-the-rest). |
 | `develop.bump-uv` | `--version=<v>` | Move every uv pin to the newest release at least 7 days old: the four version literals, the base image's tag *and* its re-resolved digest, and `uv.lock`. Warns when the bump crosses a minor version. `--version` takes a specific release, ignoring the cool-down. See [Dependency groups](dependency-groups.md#the-uv-pin-and-the-one-command-that-moves-it). |
 
 ## `format`, `lint`, `test`, `grade`
 
 Every task in this group that takes paths accepts `--paths="<space-separated paths>"`, and
-defaults to the whole project when it is omitted. `preflight.staged` uses it to check only the
+defaults to the whole project when it is omitted. `verify.staged` uses it to check only the
 staged files, applying each step's own filter — see
 [`.pre-commit-config.yaml`](configuration-files.md#pre-commit-configyaml) for how the hook
-feeds it, and the registry in `_CI/tasks/preflight.py` for which steps can be narrowed at all.
+feeds it, and the registry in `_CI/tasks/verify.py` for which steps can be narrowed at all.
 
 Calling one directly is how to run a single tool over a single file:
 `./workflow.cmd lint.pylint --paths="src/thing.py"`.
@@ -86,7 +86,7 @@ Calling one directly is how to run a single tool over a single file:
 | --- | --- |
 | `format.ruff` | `ruff check --select I --fix` + `ruff format`. |
 | `lint.ruff` | `ruff check`. |
-| `lint.format-check` | `ruff format --check`: reports unformatted files without rewriting them. What `preflight` runs; `format` is what fixes them. |
+| `lint.format-check` | `ruff format --check`: reports unformatted files without rewriting them. What `verify` runs; `format` is what fixes them. |
 | `lint.pylint` | `pylint src/ _CI/tasks/ tests/`. |
 | `lint.ty` | `ty check src/ _CI/tasks/ tests/`. |
 | `lint.pyproject` | `validate-pyproject pyproject.toml`: the `[project]` table, `[dependency-groups]` and the `[tool.*]` tables it has schemas for, against the PyPA specifications. Runs on any commit that stages `pyproject.toml`. See [Packaging conformance](../explanation/packaging-conformance.md). |
@@ -94,7 +94,7 @@ Calling one directly is how to run a single tool over a single file:
 | `lint.commitizen` | Validate the commit messages this push adds (the unpushed range), or one message with `--commit-msg-file`, as the commit hook does. |
 | `test.pytest` | pytest with coverage and xdist on the active interpreter. Forward extra pytest args with `--args="…"` (e.g. `--args="-k test_hello"`). Writes no badge: one interpreter is not what the coverage badge means. |
 | `test.tox` | Full multi-version tox matrix in parallel, then `coverage combine` into one `reports/coverage.json` — the union across interpreters, which is what the badge and the ratchet read. The only test command whose number *is* the badge's, so it reports whether the badge still matches and updates it with `--write`. `--env=py313` runs a single environment, which suppresses both and refuses `--write`. |
-| `test.coverage` | Print the coverage report from the latest run and render the browsable HTML into `reports/coverage/`. After `test.tox` that is the union across the matrix. This is where the HTML comes from: `preflight` produces only the JSON it reads. Writes no badge and says nothing about one — it reports whatever is in the data file, so it cannot know whether the badge is stale. |
+| `test.coverage` | Print the coverage report from the latest run and render the browsable HTML into `reports/coverage/`. After `test.tox` that is the union across the matrix. This is where the HTML comes from: `verify` produces only the JSON it reads. Writes no badge and says nothing about one — it reports whatever is in the data file, so it cannot know whether the badge is stale. |
 | `test.view` | Open HTML test + coverage reports in browser. |
 | `grade.pyscn` | pyscn analysis without opening the report, then `pyscn-check`; reports both failures. What `grade` runs. `--write` updates the badge. |
 | `grade.pyscn-analyze` | Full pyscn analysis with HTML report, opened unless in CI. Reports whether the pyscn badge still matches the grade it measured; `--write` updates it. |
@@ -104,7 +104,7 @@ Calling one directly is how to run a single tool over a single file:
 
 | Task | Args | What it does |
 | --- | --- | --- |
-| `build` | — | `secure.sbom`, then `build.package`, reporting both failures. What `preflight` and `release.dist` run. |
+| `build` | — | `secure.sbom`, then `build.package`, reporting both failures. What `verify` and `release.dist` run. |
 | `build.package` | — | `uv build` into `dist/`, then `twine check --strict` and `check-wheel-contents` over the wheel and sdist. Run alone, it packages whatever SBOM is already in `src/{{ project_slug }}/`. See [Packaging conformance](../explanation/packaging-conformance.md). |
 
 ## `release` — versioning and publishing
@@ -140,7 +140,7 @@ Calling one directly is how to run a single tool over a single file:
 | `document.build` | — | `properdocs build` — generate the static site under `site/`. |
 | `document.serve` | — | `properdocs serve` — serve the site locally with live reload (Ctrl-C to stop). |
 | `document.view` | — | Open the rendered site in the default browser (skipped in CI). |
-| `document` (aggregator) | — | `build` + `view`. Writes no badge: building docs is not changing your README, and every other task here stopped writing unasked. `preflight --write` refreshes all five of them. |
+| `document` (aggregator) | — | `build` + `view`. Writes no badge: building docs is not changing your README, and every other task here stopped writing unasked. `verify --write` refreshes all five of them. |
 {%- if integrate_pages and git_hosting_service == 'github' %}
 | `document.deploy-github` | — | `properdocs gh-deploy --force` — build and publish to the `gh-pages` branch (consumed by the shipped Pages workflow). Only present when `integrate_pages=true` and `git_hosting_service=github`. |
 {%- endif %}

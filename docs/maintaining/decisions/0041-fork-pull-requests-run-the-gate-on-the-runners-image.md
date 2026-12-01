@@ -9,7 +9,7 @@ The GitHub workflows triggered on `push` only. A push to a branch of the reposit
 on the commit its pull request would show, so pull requests from the repository's own branches
 were covered. A pull request from a fork was not: its pushes land in the fork, and nothing ran
 in the repository that would merge it. The hardening how-to had to tell maintainers not to
-require `Preflight`, because a required check that never runs leaves an external contribution
+require `Verify`, because a required check that never runs leaves an external contribution
 unmergeable, and the audit's record (ADR-0013) accepted that a fork's dependency change was
 first audited by the schedule, after the merge.
 
@@ -24,7 +24,7 @@ from a fork runs its pipeline in the fork, with the fork's registry.
 `continuous-integration.yaml` and `security-audit.yaml` trigger on `pull_request` as well. The
 image build is skipped on that event, which skips the container jobs behind it, and a second job
 runs the same command on the runner's own image: `actions/checkout`, `astral-sh/setup-uv` reading
-`[tool.uv] required-version`, then `./workflow.cmd preflight` or `./workflow.cmd secure.audit`,
+`[tool.uv] required-version`, then `./workflow.cmd verify` or `./workflow.cmd secure.audit`,
 with the dependencies installed at job time. The audit's `pull_request` trigger carries the same
 `paths` filter as its `push` trigger, repeated because a workflow file cannot share one; an
 invariant keeps the two lists equal.
@@ -32,13 +32,13 @@ invariant keeps the two lists equal.
 The fork job runs only when the head repository is not this one. A pull request from a branch
 of the repository runs nothing on the new trigger, since the push already did.
 
-The fork job carries the same `name` as the container job. A branch rule requires `Preflight`
+The fork job carries the same `name` as the container job. A branch rule requires `Verify`
 once, and whichever job did not run is skipped, which the rule reads as passed. Both jobs run
 the identical command, so the verdict does not depend on which one ran.
 
 ## Consequences
 
-- `Preflight` can be a required check, and the hardening how-to now says to require it.
+- `Verify` can be a required check, and the hardening how-to now says to require it.
 - A fork's dependency change is audited before the merge, when it touches the surface.
 - The fork path is slower: it syncs the environment from the lockfile on every run instead of
   pulling an image that has it. The template's own matrix runs generated projects the same way,
@@ -46,7 +46,7 @@ the identical command, so the verdict does not depend on which one ran.
 - A fork job runs the task code the pull request brings with it. The hardening how-to already
   asked for approval of workflows from external contributors; that setting is what puts a
   maintainer between the diff and the runner.
-- Two jobs per workflow now spell the gate command, and `Preflight` is spelled twice. An
+- Two jobs per workflow now spell the gate command, and `Verify` is spelled twice. An
   invariant asserts both jobs run the same command and share a name.
 
 ## References

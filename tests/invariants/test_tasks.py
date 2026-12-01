@@ -221,7 +221,7 @@ def test_refresh_deps_moves_every_exact_pin_except_uv(generated_project):
     report = function_source(source, 'report_moved_pins')
     assert 'develop.bump-uv' in report, 'a held-back uv is not pointed at the task that moves it'
     assert 'uv lock --upgrade' in body, 'the transitive closure is not re-resolved'
-    assert 'preflight' in body, 'the task does not say what has to pass before the commit'
+    assert 'verify' in body, 'the task does not say what has to pass before the commit'
 
 
 def test_task_output_stays_in_order_when_redirected(generated_project):
@@ -253,7 +253,7 @@ def test_importing_a_task_module_does_not_cost_a_second(generated_project):
     secure = (tasks / 'secure.py').read_text(encoding='utf-8')
     assert 'from .sbom import' not in module_imports(secure), 'importing secure.py pays for cyclonedx again'
     # Every module, not just `secure.py`: any of them importing `.sbom` at module scope brings
-    # the cost back, since `preflight` imports most of them.
+    # the cost back, since `verify` imports most of them.
     for module in sorted(tasks.glob('*.py')):
         if module.name == 'sbom.py':
             continue
@@ -273,7 +273,7 @@ def test_a_tool_that_fails_ends_the_run(generated_project):
     ruff, pylint, ty, the matrix and the wheel build all pass unconditionally. Two tokens —
     this and `run_scope`'s exit — make the whole gate decorative: a mutation sweep found both
     surviving, and on a rendered project the mutated gate printed
-    "❌ preflight.artifacts failed" and then exited 0.
+    "❌ verify.artifacts failed" and then exited 0.
 
     Guarded by execution because that is what the identical mutation in
     `execute_with_retries` is guarded by; the same edit on the function every other failure

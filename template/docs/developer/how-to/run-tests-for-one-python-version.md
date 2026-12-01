@@ -41,7 +41,7 @@ This uses whichever Python version uv resolved for the project, slicing by file,
 
 ## In CI
 
-CI runs `preflight`, whose tox step covers every interpreter in `env_list`. There is no matrix
+CI runs `verify`, whose tox step covers every interpreter in `env_list`. There is no matrix
 block in the pipeline file to edit: trim `env_list` in `pyproject.toml`'s `[tool.tox]` and CI
 follows.
 

@@ -7,11 +7,11 @@ something you will fix in the next commit anyway. In the order to reach for them
 
 ```bash
 SKIP=staged git commit -m "wip: half a thought"
-SKIP=preflight git push
+SKIP=verify git push
 ```
 
 `SKIP` is pre-commit's own variable and takes hook `id`s from `.pre-commit-config.yaml`; the
-ones this template ships are `lint-commit`, `staged`, `preflight` and `security-overrides`. It
+ones this template ships are `lint-commit`, `staged`, `verify` and `security-overrides`. It
 takes a list:
 
 ```bash
@@ -43,10 +43,10 @@ For a blocked push, run the gate directly — it says everything that is wrong i
 names the fix for each:
 
 ```bash
-./workflow.cmd preflight
+./workflow.cmd verify
 ```
 
-A stale badge, for instance, is `./workflow.cmd preflight --write` and a commit.
+A stale badge, for instance, is `./workflow.cmd verify --write` and a commit.
 
 ## `--no-verify`, and what it costs
 
@@ -61,7 +61,7 @@ almost always what you wanted.
 
 ## What skipping does not do
 
-CI runs `./workflow.cmd preflight` on every push, and on every pull request from a fork — the same command the pre-push hook runs — so
+CI runs `./workflow.cmd verify` on every push, and on every pull request from a fork — the same command the pre-push hook runs — so
 a skipped check is deferred rather than avoided. You hear about it from the pipeline instead, a
 few minutes later and in front of everyone on the pull request.
 

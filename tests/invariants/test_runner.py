@@ -15,14 +15,14 @@ from .support import (
 )
 
 
-def test_qa_steps_cover_what_preflight_does_not():
+def test_qa_steps_cover_what_verify_does_not():
     """The matrix runs the generated project's own gate, plus the two things it leaves out.
 
-    `preflight` covers format, lint, pyproject validation, ty, commit messages, the docs build,
+    `verify` covers format, lint, pyproject validation, ty, commit messages, the docs build,
     pyscn, the tox matrix, the wheel and the derived files, so naming those separately would
     re-run them in a different shape and leave the matrix with two lists of checks to keep in
     step — the same duplication the generated project's pipeline shed. What has to be listed is
-    the one thing `preflight` deliberately omits: the dependency audit.
+    the one thing `verify` deliberately omits: the dependency audit.
 
     The audit runs in one cell, not all five. Every cell resolves the same lockfile and ships the
     same `vendor.txt`, so its answer cannot differ between them, while its exposure does: five
@@ -40,7 +40,7 @@ def test_qa_steps_cover_what_preflight_does_not():
     assert IMAGE_STEPS == ('container.build', 'container.audit'), 'the matured cell no longer proves the deps image'
     assert set(IMAGE_STEPS) <= set(qa_sequence(audit=True)), 'the matured cell skips the image'
     assert not set(IMAGE_STEPS) & set(qa_sequence(audit=False)), 'every cell builds the image'
-    assert QA_STEPS == ('preflight --write',), 'the matrix runs something the generated gate already covers'
+    assert QA_STEPS == ('verify --write',), 'the matrix runs something the generated gate already covers'
 
     # It rides with the matured cell rather than carrying a knob of its own, and there is
     # exactly one of those. Which cell actually audits is visible in the matrix logs rather
@@ -54,8 +54,8 @@ def test_qa_steps_cover_what_preflight_does_not():
 def test_the_matrix_verifies_what_it_wrote():
     """The matrix runs the read-only gate after the writers, on a cell that has values to write.
 
-    `preflight --write` alone cannot catch a writer and a checker disagreeing: it writes and is
-    happy. Running the bare `preflight` afterwards asks the question the pipeline asks — is this
+    `verify --write` alone cannot catch a writer and a checker disagreeing: it writes and is
+    happy. Running the bare `verify` afterwards asks the question the pipeline asks — is this
     tree consistent with its derived files? — about a tree whose derived files were just
     produced. A deadlock where writing a coverage floor makes the next run fail is invisible
     until something re-reads.
@@ -67,7 +67,7 @@ def test_the_matrix_verifies_what_it_wrote():
     """
     from _CI.tasks.configuration import QA_SETTLE_STEP, QA_STEPS, qa_cells  # noqa: PLC0415
 
-    assert QA_SETTLE_STEP == 'preflight', 'the matrix no longer re-checks the tree it wrote'
+    assert QA_SETTLE_STEP == 'verify', 'the matrix no longer re-checks the tree it wrote'
     assert QA_SETTLE_STEP not in QA_STEPS, 'the gate has to run after the writers, not among them'
 
     matured = [cell for cell in qa_cells() if cell['mature']]

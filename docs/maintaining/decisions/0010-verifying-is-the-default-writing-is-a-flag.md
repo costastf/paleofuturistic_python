@@ -14,7 +14,7 @@ gate stopped meaning anything.
 
 ## Decision
 
-- The bare command compares; `--write` updates. `preflight` with no flag is the gate the hooks
+- The bare command compares; `--write` updates. `verify` with no flag is the gate the hooks
   and the pipeline run, so reproducing a failure needs no flag.
 - Every derived value, the four badges and `fail_under`, is written through one function,
   `apply_badge`, with a `write` parameter. What verifying compares is exactly what writing would
@@ -29,7 +29,7 @@ gate stopped meaning anything.
 
 ## Consequences
 
-- A freshly generated project needs one `preflight --write` to fill in `coverage-unknown` and
+- A freshly generated project needs one `verify --write` to fill in `coverage-unknown` and
   `pyscn-not rated`, and one more after `git remote add origin`.
 - A value that cannot be computed at all fails `--write` too, so "wrote nothing, exited 0" cannot
   let a stale badge reach the default branch.

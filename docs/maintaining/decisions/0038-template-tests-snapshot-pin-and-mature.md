@@ -25,7 +25,7 @@ audit.
   GitHub project with the smoke test replaced by one that leaves an import uncalled, a
   version-gated module so the union exceeds any single interpreter, and an origin remote. The
   dependency audit rides with that cell only, so a transient advisory-service error fails one
-  job instead of five. Each cell runs `preflight --write`, then the bare `preflight` to prove
+  job instead of five. Each cell runs `verify --write`, then the bare `verify` to prove
   the tree it wrote passes the read-only gate, then checks that nothing was left untracked.
 - `test.matrix` is sequential by default; CI fans the cells out across runners instead.
 

@@ -1,7 +1,7 @@
-"""Preflight task definitions.
+"""The `verify` gate and its registry of checks.
 
 One registry, three consumers (ADR-0009). Every check is declared once in ``STEPS``; the
-pre-commit hook, ``preflight`` and the CI preflight job all read that declaration rather than
+pre-commit hook, ``verify`` and the CI verify job all read that declaration rather than
 keeping their own lists, so a check added here reaches its tier without editing three files. An
 invariant asserts the commit-stage hook holds exactly the per-file steps.
 
@@ -22,8 +22,8 @@ wrong before the rule held. The CI badge is the same rule at the other end: its 
 about a clone rather than about this tree, so no run here is at the right scope to judge it, and
 it is written but never verified.
 
-*Verifying is the default; writing is a flag* (ADR-0010). ``preflight`` compares the derived
-files against what the tools measured; ``preflight --write`` updates them. So the bare command
+*Verifying is the default; writing is a flag* (ADR-0010). ``verify`` compares the derived
+files against what the tools measured; ``verify --write`` updates them. So the bare command
 is what the hooks and the pipeline run, and reproducing a pipeline failure needs no flag.
 ``artifacts`` is the only step that behaves differently between the two, and it does so by
 swapping one callable — nothing here re-implements a check for the verifying side, which is how
@@ -59,7 +59,7 @@ from .test import ratchet_fail_under, tox_matrix, update_coverage_badge
 PER_FILE = 'per-file'
 WHOLE_PROGRAM = 'whole-program'
 
-FIX_COMMAND = './workflow.cmd preflight --write'
+FIX_COMMAND = './workflow.cmd verify --write'
 
 # Characters a staged path may not contain. A space cannot survive a space-separated `--paths`;
 # the others cannot appear in a command this workflow prints for the reader to paste.
@@ -128,7 +128,7 @@ def pyscn(context: Context) -> None:
     run_steps(pyscn_json_report, pyscn_check)(context)
 
 
-@logged('preflight.artifacts')
+@logged('verify.artifacts')
 def artifacts(context: Context, *, write: bool) -> None:
     """Bring every derived value committed to the repository up to date, or verify it.
 
@@ -356,13 +356,13 @@ def staged_files(context: Context) -> str:
         print(f'Cannot check staged paths containing spaces or shell characters: {", ".join(unsupported)}')
         print('`--paths` is space-separated throughout this workflow and the failing paths are')
         print('printed back as a command to paste, so neither can be forwarded safely. Rename')
-        print('them, or check the whole project with `./workflow.cmd preflight`.')
+        print('them, or check the whole project with `./workflow.cmd verify`.')
         raise SystemExit(1)
     return ' '.join(path for path in entries if Path(path).exists())
 
 
 @task
-@logged('preflight.staged')
+@logged('verify.staged')
 def staged(context: Context, paths: str = '') -> None:
     """Run the checks that can be judged from the staged files alone.
 
@@ -380,14 +380,14 @@ def staged(context: Context, paths: str = '') -> None:
     """
     targets = paths or staged_files(context)
     if not targets:
-        print('Nothing staged, so nothing to check. `./workflow.cmd preflight` checks the project.')
+        print('Nothing staged, so nothing to check. `./workflow.cmd verify` checks the project.')
         return
     run_scope(context, PER_FILE, write=False, paths=targets)
 
 
 @task
-@logged('preflight')
-def preflight(context: Context, write: bool = False, audit_dependencies: bool = False) -> None:
+@logged('verify')
+def verify(context: Context, write: bool = False, audit_dependencies: bool = False) -> None:
     """Run every check that answers from this tree, and bring the derived files up to date.
 
     The bare command is what the pre-push hook and the CI pipeline run, so reproducing a
@@ -429,6 +429,6 @@ def preflight(context: Context, write: bool = False, audit_dependencies: bool = 
     run_scope(context, None, write=write, network=audit_dependencies)
 
 
-namespace = Collection('preflight')
-namespace.add_task(cast(Task, preflight), default=True, name='all')
+namespace = Collection('verify')
+namespace.add_task(cast(Task, verify), default=True, name='all')
 namespace.add_task(cast(Task, staged))

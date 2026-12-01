@@ -22,7 +22,7 @@ Two conventions hold on top of that:
 - **Flags add; they do not subtract.** The bare command is the narrow, read-only one;
   `--write` and `--audit-dependencies` each add something, and no flag makes a gate check
   less. [Design principles](../explanation/design-principles.md#the-qa-gate) says why.
-- **`--write` always means "update the derived files".** `preflight --write`, `test.tox --write`,
+- **`--write` always means "update the derived files".** `verify --write`, `test.tox --write`,
   `grade.pyscn-analyze --write`, `secure.sbom-extract --write`, `release.changelog --write`.
   Without it they report what they would change, so no automated run modifies anything you did
   not ask for. The [task catalog](invoke-tasks.md) says which commands write what.
@@ -75,7 +75,7 @@ Nothing here needs setting for local work. Every one has a default or a reason t
 | `SIGSTORE_ID_TOKEN` | `release.attest` | An OIDC token for audience `sigstore`, minted by the same block. `pypi-attestations` signs the PEP 740 attestations with it. Same naming rule. |
 {%- endif %}
 | `UV_PUBLISH_URL`, `UV_PUBLISH_USERNAME`, `UV_PUBLISH_PASSWORD` | `release.publish`, `release.attest` | Publishing credentials, for an index or host without Trusted Publishing (a private index, a self-managed GitLab). When all three are set `release.publish` uses them and passes `--no-attestations`, and `release.attest` signs nothing: PyPI accepts attestations only through Trusted Publishing, and other indexes may reject an upload that carries them. Empty values are dropped first, because `uv publish` treats an empty `UV_PUBLISH_URL` as an explicit "no base URL" rather than falling back to PyPI. See [Publish to a private index](../how-to/publish-to-a-private-index.md). |
-| `PRE_COMMIT_FROM_REF`, `PRE_COMMIT_TO_REF` | `lint.commitizen` | The commit range a push would add, which pre-commit hands to pre-push hooks straight from git. It is the authoritative answer to "which messages are mine to fix", so it wins over anything the task can infer from the branch. The shipped `Preflight` job exports the same two names from the event that ran it, a pull request's base and head or a push's before and after, since a CI clone cannot infer them. Absent elsewhere, where the tracking branch stands in. |
+| `PRE_COMMIT_FROM_REF`, `PRE_COMMIT_TO_REF` | `lint.commitizen` | The commit range a push would add, which pre-commit hands to pre-push hooks straight from git. It is the authoritative answer to "which messages are mine to fix", so it wins over anything the task can infer from the branch. The shipped `Verify` job exports the same two names from the event that ran it, a pull request's base and head or a push's before and after, since a CI clone cannot infer them. Absent elsewhere, where the tracking branch stands in. |
 | `SKIP` | pre-commit, not this workflow | The escape hatch below. |
 
 `pytest` also loads a `.env` file if you keep one (`[tool.pytest.ini_options] env_files`), which
@@ -85,7 +85,7 @@ is for your tests' own configuration and is read by nothing in this workflow.
 
 `SKIP` takes hook `id`s from `.pre-commit-config.yaml` and suspends those hooks for one
 command, which is the option to reach for first — `--no-verify` switches off every hook at that
-stage and tells you nothing afterwards about what it skipped. CI runs `./workflow.cmd preflight`
+stage and tells you nothing afterwards about what it skipped. CI runs `./workflow.cmd verify`
 on the push regardless, so either way a skipped check is deferred rather than avoided.
 
 [Skip a check, once](../how-to/skip-a-check.md) has the commands and the order to try them in.

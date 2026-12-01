@@ -6,7 +6,7 @@
 ## Context
 
 Neither the parent's matrix workflow nor a generated project's gate filters on paths. A
-commit that touches only `docs/` runs the five matrix cells here and the full `preflight`
+commit that touches only `docs/` runs the five matrix cells here and the full `verify`
 there, which is minutes of runner time for a change that no cell reads. A `paths-ignore` on
 the triggers is the usual answer and was on the improvement list.
 
@@ -14,7 +14,7 @@ the triggers is the usual answer and was on the improvement list.
 
 No path filter, on either side.
 
-In a generated project the gate is one command, `preflight`, which the pre-push hook runs
+In a generated project the gate is one command, `verify`, which the pre-push hook runs
 with no filter (ADR-0022). It builds the docs, verifies the README badges and the derived
 files, and checks the commit messages, so there is no docs-only change it has nothing to say
 about. A filter would make a push green that the hook would have refused.

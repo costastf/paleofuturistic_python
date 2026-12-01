@@ -59,7 +59,7 @@ The consequence is that **upgrades are deliberate**. To take newer versions:
 1. `./workflow.cmd develop.refresh-deps` raises `exclude-newer` to today, moves every exact
    pin to the newest release under the new date, and runs `uv lock --upgrade` for the rest.
    It prints what moved. `--boundary=<YYYY-MM-DD>` picks another date.
-2. Run the full QA cycle (`./workflow.cmd preflight`) and fix what the new versions broke.
+2. Run the full QA cycle (`./workflow.cmd verify`) and fix what the new versions broke.
 3. Commit the date, the pin bumps and `uv.lock` **together** — a boundary that disagrees
    with the pins is the confusing state this setup exists to prevent.
 
@@ -112,7 +112,7 @@ the tag, whose digest has to be re-resolved with it.
 
 ## How CI picks them up
 
-CI runs one `preflight` job inside the dependency image, which `Dockerfile.deps` builds with every group synced (`uv sync --all-extras --dev`). The job therefore installs nothing; the image is rebuilt only when `uv.lock`, `Dockerfile.deps` or the base image changes.
+CI runs one `verify` job inside the dependency image, which `Dockerfile.deps` builds with every group synced (`uv sync --all-extras --dev`). The job therefore installs nothing; the image is rebuilt only when `uv.lock`, `Dockerfile.deps` or the base image changes.
 
 ## See also
 

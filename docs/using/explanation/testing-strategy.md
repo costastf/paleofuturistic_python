@@ -17,17 +17,17 @@ The template ships pytest + a small set of plugins (coverage, xdist, html, env, 
 
 `pytest-cov` runs alongside pytest. The template tracks branch coverage (not just line coverage) and writes the JSON report the badge and the ratchet read to `reports/`. `./workflow.cmd test.coverage` renders the browsable HTML when you want it.
 
-`pyproject.toml`'s `[tool.coverage.report]` has `fail_under` set, and `preflight --write` (or `test.tox --write`) **ratchets** this value upward after a green matrix run: if the run measured 87% and `fail_under` was 80%, it bumps `fail_under` to 87%. The bare `preflight`, the pre-push hook and CI only compare. Once engaged, the bar only goes up — lowering `fail_under` is a deliberate, reviewable change that shows up in the diff.
+`pyproject.toml`'s `[tool.coverage.report]` has `fail_under` set, and `verify --write` (or `test.tox --write`) **ratchets** this value upward after a green matrix run: if the run measured 87% and `fail_under` was 80%, it bumps `fail_under` to 87%. The bare `verify`, the pre-push hook and CI only compare. Once engaged, the bar only goes up — lowering `fail_under` is a deliberate, reviewable change that shows up in the diff.
 
 **What a raised bar looks like when it stops you.** The floor is a property of the tree, so
-`preflight` fails a push whose coverage sits below it — including a push that only moved code
+`verify` fails a push whose coverage sits below it — including a push that only moved code
 around, or one that added a module faster than its tests. The run names the number it measured
 and the floor it missed. Two honest ways out: cover the new code, or lower `fail_under` in the
 same commit, where a reviewer sees the bar move. Nothing in the workflow lowers it for you.
 
 ### Dormant during scaffold
 
-The ratchet starts **dormant**. The smoke test (`def test_sanity` in `tests/test_<slug>.py`) drives the scaffolded project to 100% coverage on its very first run; if the ratchet engaged on that signal, the first real change would crash the build at a 100% floor. So the ratchet (run by `preflight` and `test.tox`) checks for the presence of `def test_sanity` and, while it's still there, prints a status line on every run explaining the dormant state and how to engage:
+The ratchet starts **dormant**. The smoke test (`def test_sanity` in `tests/test_<slug>.py`) drives the scaffolded project to 100% coverage on its very first run; if the ratchet engaged on that signal, the first real change would crash the build at a 100% floor. So the ratchet (run by `verify` and `test.tox`) checks for the presence of `def test_sanity` and, while it's still there, prints a status line on every run explaining the dormant state and how to engage:
 
 ```
 [ratchet] coverage=100% — scaffold still pristine (test_sanity present); ratchet dormant
@@ -48,7 +48,7 @@ tox + tox-uv runs the test suite against every Python version in the project's r
 **Coverage across the matrix is a union, not an average.** Each env writes its own coverage data (`.coverage.<envname>`, consumed by the combine) and its own report (`reports/coverage.<envname>.json`); `test.tox` then runs `coverage combine` to produce the single `reports/coverage.json` the badge and the ratchet read. A line counts as covered if *any* interpreter executed it.
 
 The [QA gate](../../maintaining/explanation/design-principles.md#the-qa-gate) stops at that JSON:
-`preflight` produces what it consumes and nothing else, so it
+`verify` produces what it consumes and nothing else, so it
 renders no browsable report — the same reason it asks pyscn for JSON only. `./workflow.cmd
 test.coverage` renders the combined HTML from whatever the last run measured, and
 `./workflow.cmd test.view` runs the tests and opens it.

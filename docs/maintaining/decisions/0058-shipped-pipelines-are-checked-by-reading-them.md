@@ -7,7 +7,7 @@
 
 A generated project ships a GitHub workflow set or a GitLab pipeline. The parent never
 executes either: its matrix generates a project per cell and runs the project's own tasks,
-`preflight --write` then `preflight`, which is what every job in those pipelines runs. The
+`verify --write` then `verify`, which is what every job in those pipelines runs. The
 YAML itself is read by the invariant suite, which holds the jobs to what the records decide:
 one gate job per event shape, least-privilege permissions, credential-less checkouts, actions
 pinned to a commit with a version comment, the commit-message range exported, the deps image

@@ -3,7 +3,7 @@
 The [PyPA specifications index](https://packaging.python.org/en/latest/specifications/) lists
 every interoperability standard for Python packages. This page says, for each one, what this
 project does about it and what checks that it still does. "Gate" means a check that fails
-`./workflow.cmd preflight`, and with it the pre-push hook and the pipeline.
+`./workflow.cmd verify`, and with it the pre-push hook and the pipeline.
 
 For why the gates are these three tools and where each runs, see
 [Packaging conformance](../explanation/packaging-conformance.md).
@@ -64,4 +64,4 @@ so the coverage is complete; nothing in this project needs to change for them.
 ./workflow.cmd build.package    # build, then twine check --strict and check-wheel-contents
 ```
 
-Both run inside `./workflow.cmd preflight`, so a green gate means both passed.
+Both run inside `./workflow.cmd verify`, so a green gate means both passed.

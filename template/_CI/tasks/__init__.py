@@ -14,10 +14,10 @@ from . import (
     grade,
     index,
     lint,
-    preflight,
     release,
     secure,
     test,
+    verify,
 )
 
 LOCAL_MODULE = Path(__file__).parent / 'local.py'
@@ -31,13 +31,13 @@ namespace.add_collection(document.namespace)
 namespace.add_collection(format_.namespace)
 namespace.add_collection(index.namespace)
 namespace.add_collection(lint.namespace)
-namespace.add_collection(preflight.namespace)
 namespace.add_collection(grade.namespace)
 namespace.add_collection(release.namespace)
 namespace.add_collection(secure.namespace)
 namespace.add_collection(test.namespace)
+namespace.add_collection(verify.namespace)
 
-modules = [build, container, develop, document, format_, grade, index, lint, preflight, release, secure, test]
+modules = [build, container, develop, document, format_, grade, index, lint, release, secure, test, verify]
 
 # `local` holds the tasks this project owns. It is picked up automatically so that adding a
 # task never means editing this file — every module imported above belongs to the template and

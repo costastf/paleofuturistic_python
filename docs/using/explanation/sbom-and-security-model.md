@@ -56,7 +56,7 @@ ignore. It is triggered on the axes it varies along instead:
 
 It is deliberately *not* part of `build`. The SBOM is (see Layer 2 — `uv build` ships it inside
 the wheel); the audit is not, because coupling them would mean a newly published CVE making it
-impossible to build a wheel from code that built yesterday. `./workflow.cmd preflight
+impossible to build a wheel from code that built yesterday. `./workflow.cmd verify
 --audit-dependencies` runs it locally alongside everything else.
 
 ## Layer 2 — CycloneDX SBOM

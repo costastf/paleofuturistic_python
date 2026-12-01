@@ -6,7 +6,7 @@
 
 ## Context
 
-`preflight.staged` reads the staged paths and forwards them to each per-file step as a
+`verify.staged` reads the staged paths and forwards them to each per-file step as a
 space-separated `--paths` value, and when formatting fails it prints
 `./workflow.cmd format --paths="…"` back for the reader to paste. A path containing a space
 split into two fragments that matched no filter and were silently dropped, which is a hook
@@ -17,7 +17,7 @@ passing because it checked nothing. A path containing a shell metacharacter, and
 
 Staged paths are split on lines, not whitespace, so a path with a space arrives whole, and any
 path containing a character from `UNSAFE_IN_PATHS` fails the task with a message naming the
-paths and the two ways out: rename them, or run the whole-project `preflight`. Paths that no
+paths and the two ways out: rename them, or run the whole-project `verify`. Paths that no
 longer exist in the worktree are dropped, since a tool cannot read them.
 
 ## Consequences
@@ -29,4 +29,4 @@ longer exist in the worktree are dropped, since a tool cannot read them.
 ## References
 
 - Commit `10011e5`.
-- `staged_files` in `template/_CI/tasks/preflight.py`.
+- `staged_files` in `template/_CI/tasks/verify.py`.

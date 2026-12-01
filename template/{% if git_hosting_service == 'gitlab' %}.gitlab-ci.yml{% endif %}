@@ -4,7 +4,7 @@ stages:
   - publish
 
 # Which pipelines run at all (ADR-0067). A merge request gets a merge request pipeline, where
-# `changes:` compares against the target branch and `preflight` checks the commits the request
+# `changes:` compares against the target branch and `verify` checks the commits the request
 # adds; a schedule runs; a branch with an open merge request gets no second pipeline for the
 # same commits; any other branch push runs a branch pipeline. Nothing matches a tag: the
 # release tag is created by `publish` once the push that carried the release has run, so a tag
@@ -36,7 +36,7 @@ variables:
   PYTHON_IMAGE: python:3-slim
   KANIKO_IMAGE: gcr.io/kaniko-project/executor:debug
 
-# Every job holds an ID token for the organisation's index (ADR-0064): `preflight`, `secure`
+# Every job holds an ID token for the organisation's index (ADR-0064): `verify`, `secure`
 # and `publish` log in with it before they fetch anything, and `plan-deps-image` mints the
 # build's credentials from it. `publish` lists its own tokens and repeats this one, because a
 # job's `id_tokens:` replaces the default's rather than adding to it.
@@ -138,7 +138,7 @@ build-deps-image:
 # disagree with the hook's; docs/developer/explanation/design-principles.md, under "The QA
 # gate", has the reasoning. No `--write`: the job has no write access to the repository, so its
 # only useful move is to fail and name the command that fixes it.
-preflight:
+verify:
   stage: ci
   image: $DEPS_IMAGE
   needs:
@@ -163,7 +163,7 @@ preflight:
     # stage's credentials left a trace. The build job cannot do this itself: it runs kaniko,
     # which has no Python, so the first job with the project's Python does it (ADR-0062).
     - ./workflow.cmd container.audit
-    - ./workflow.cmd preflight
+    - ./workflow.cmd verify
 
 # Not on every pipeline: the audit's answer depends on the advisory database on the day it
 # runs, not on the branch, so the `changes:` rule narrows it to the dependency surface and a

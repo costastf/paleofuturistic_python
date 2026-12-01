@@ -7,7 +7,7 @@
 
 ADR-0063 handed the fence's credentials to the deps-image build and to the upload, on the
 reading that the other jobs run inside the synced image and fetch nothing. That reading was
-wrong. `preflight` runs the tox matrix, which creates an environment per interpreter beyond
+wrong. `verify` runs the tox matrix, which creates an environment per interpreter beyond
 the one the image carries and installs each from the index, and uv fetches the interpreters
 themselves. `publish` runs `uv build`, which fetches the build backend. The plan job installs
 uv with pip. Behind a fence, each of these fails on its first request.
@@ -19,7 +19,7 @@ The credentials were also GitLab-only: the exchange took the ID token from a var
 
 One task, `index.login`, writes a netrc entry for the index host from the credentials
 `index_login` finds, so uv, tox-uv and pip, which all read the netrc, authenticate for the
-rest of the job. `preflight`, `secure` and `publish` run it first, on both hosts. It prints
+rest of the job. `verify`, `secure` and `publish` run it first, on both hosts. It prints
 where it logged in and never what with, and with no fence configured it says so and writes
 nothing.
 

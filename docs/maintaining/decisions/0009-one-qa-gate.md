@@ -15,12 +15,12 @@ builds from the whole tree. And commit latency grew with the project rather than
 
 ## Decision
 
-Every check is declared once, in `STEPS` in `_CI/tasks/preflight.py`, with a scope, a path
+Every check is declared once, in `STEPS` in `_CI/tasks/verify.py`, with a scope, a path
 filter and whether it writes a derived file. Three consumers read that registry:
 
-- `preflight.staged`, what the commit hook runs: the per-file steps over the staged files, one
+- `verify.staged`, what the commit hook runs: the per-file steps over the staged files, one
   invocation, one verdict.
-- `preflight`, what the pre-push hook and the CI job run, character for character: every step
+- `verify`, what the pre-push hook and the CI job run, character for character: every step
   over the whole project.
 - The pre-commit configuration's one `files:` pattern, which an invariant asserts is exactly the
   union of the registry's filters.
@@ -35,12 +35,12 @@ that runs less: `env_list` is what shortens the matrix, and it shortens CI with 
 
 - Adding a check is one registry entry; it reaches its tier without editing three files.
 - The commit hook stays fast as the project grows; the push hook costs about one suite-length.
-- `SKIP=preflight git push` is the escape hatch, and CI runs the same command regardless, so a
+- `SKIP=verify git push` is the escape hatch, and CI runs the same command regardless, so a
   skipped check is deferred, never avoided.
 - The whole-program steps are the same list in the hook name, the CI comment and the docs, and
   invariants hold those lists to the registry.
 
 ## References
 
-- Commits `71e37c7` (the registry and `preflight`), `715fba3` (the rules written down).
+- Commits `71e37c7` (the registry and `verify`), `715fba3` (the rules written down).
 - [Design principles: The QA gate](../explanation/design-principles.md#the-qa-gate).

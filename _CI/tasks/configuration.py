@@ -54,7 +54,7 @@ def copy_template_snapshot(destination: Path) -> Path:
     return destination
 
 
-# `preflight` covers format, lint, pyproject validation, ty, the commit messages, the docs build,
+# `verify` covers format, lint, pyproject validation, ty, the commit messages, the docs build,
 # pyscn, the tox matrix, the wheel and the derived files, so it is the whole gate. What it
 # deliberately leaves out is the dependency audit, whose answer depends on the advisory
 # database rather than on the generated tree; that is `AUDIT_STEP` below.
@@ -65,8 +65,8 @@ def copy_template_snapshot(destination: Path) -> Path:
 #
 # `--write` because a freshly generated project's badges all read "unknown", and the matrix is
 # exercising the command that produces them. The pipeline the template ships runs the bare
-# `preflight`, which compares instead.
-QA_STEPS = ('preflight --write',)
+# `verify`, which compares instead.
+QA_STEPS = ('verify --write',)
 # The dependency audit, run in one cell rather than all of them. Every cell resolves the same
 # lockfile and ships the same `vendor.txt`, so the audit's answer cannot differ between them —
 # what differed was the exposure: one job per cell, each querying the advisory database for ~125
@@ -89,7 +89,7 @@ IMAGE_STEPS = ('container.build', 'container.audit')
 # Run after the writers: a project whose derived files were just written has to satisfy the
 # read-only gate the pipeline runs. A failure here is the writer and the checker disagreeing
 # about a value, which is invisible to a run that only ever writes.
-QA_SETTLE_STEP = 'preflight'
+QA_SETTLE_STEP = 'verify'
 TEMPLATE_SECURITY_OVERRIDE_ENV = 'TEMPLATE_SECURITY_OVERRIDE'
 SECURITY_OVERRIDES_FILE = PROJECT_ROOT_DIRECTORY / '.security-overrides'
 

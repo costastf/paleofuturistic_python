@@ -19,7 +19,7 @@ from .shared import apply_badge, is_ci, logged, open_target, run, run_steps
 
 VERSION_BADGE = r'(\[!\[Version\]\(https://img\.shields\.io/badge/version-)[^)]+(\))'
 
-# The shipped CI badge, before anyone has run `preflight --write` in a clone with a remote. The
+# The shipped CI badge, before anyone has run `verify --write` in a clone with a remote. The
 # only thing the gate can say about that badge without knowing which clone is canonical.
 PIPELINE_PLACEHOLDER = re.compile(r'img\.shields\.io/badge/(build|pipeline)-unknown')
 
@@ -178,7 +178,7 @@ def deploy_github(context: Context) -> None:
 def document(context: Context) -> None:
     """Build and open the documentation; reports all failures before exiting."""
     # No badge is written here: "document" is not a command named for changing your README.
-    # `preflight --write` refreshes all five, and the gate names it when one is stale.
+    # `verify --write` refreshes all five, and the gate names it when one is stale.
     run_steps(build, view)(context)
 
 

@@ -19,14 +19,14 @@ Two side-effects of this rule earn the rule a section of its own:
 
 Records: [ADR-0009](https://schubergphilis.github.io/paleofuturistic_python/maintaining/decisions/0009-one-qa-gate.html), [ADR-0010](https://schubergphilis.github.io/paleofuturistic_python/maintaining/decisions/0010-verifying-is-the-default-writing-is-a-flag.html), [ADR-0011](https://schubergphilis.github.io/paleofuturistic_python/maintaining/decisions/0011-report-names-carry-a-scope.html), [ADR-0022](https://schubergphilis.github.io/paleofuturistic_python/maintaining/decisions/0022-one-commit-stage-hook-and-no-filter-on-pre-push.html), [ADR-0023](https://schubergphilis.github.io/paleofuturistic_python/maintaining/decisions/0023-staged-paths-with-shell-characters-are-refused.html), [ADR-0024](https://schubergphilis.github.io/paleofuturistic_python/maintaining/decisions/0024-commit-messages-are-checked-over-the-unpushed-range.html), [ADR-0026](https://schubergphilis.github.io/paleofuturistic_python/maintaining/decisions/0026-pyscn-json-in-the-gate-html-on-demand.html), [ADR-0027](https://schubergphilis.github.io/paleofuturistic_python/maintaining/decisions/0027-heavy-imports-stay-out-of-launcher-startup.html).
 
-The **QA gate** is not a command; it is the role a command plays. `preflight` with no flags is the gate: it
+The **QA gate** is not a command; it is the role a command plays. `verify` with no flags is the gate: it
 runs every check, compares every derived value against what the tools just measured, writes nothing,
 and exits non-zero if anything is wrong or out of date. "The gate" is the short form used from here
 on; the individual tools it runs — `format`, `lint`, `test`, `grade`, `build` — are the QA checks. That is what the pre-push hook runs and what
 the CI pipeline runs, character for character. The commit hook runs the part of the same declaration
 that can be judged from the files you staged.
 
-Give `preflight` the `--write` flag and it stops being a gate: the same steps run, but the derived
+Give `verify` the `--write` flag and it stops being a gate: the same steps run, but the derived
 files are updated instead of compared.
 
 Eight rules hold this together, and they fall into two kinds. The first kind is about how the checks
@@ -36,7 +36,7 @@ exactly one thing ever writes that badge, and only from a run that measured it.
 
 ### How the checks run
 
-**One registry, three consumers.** `STEPS` in `_CI/tasks/preflight.py` declares every check once,
+**One registry, three consumers.** `STEPS` in `_CI/tasks/verify.py` declares every check once,
 with its scope, its path filter and whether it writes. The commit hook, the pre-push hook and the CI
 job read that declaration rather than keeping their own lists, so a check added there reaches all
 three without editing three files — and two lists of checks can never disagree about what "green"

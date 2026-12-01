@@ -126,7 +126,7 @@ def untracked_after_qa(project_dir: Path) -> list[str]:
     first as a confusing `git status` after someone's push, or as build output swept into a
     commit by `git add -A`.
 
-    Only *untracked* files count: `QA_STEPS` runs `preflight --write`, so modified tracked files
+    Only *untracked* files count: `QA_STEPS` runs `verify --write`, so modified tracked files
     are expected.
 
     It lives in the template's own tests rather than shipping into generated projects, because

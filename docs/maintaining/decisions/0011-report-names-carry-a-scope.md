@@ -47,4 +47,4 @@ scope to judge it, and it is written but never verified (ADR-0010).
 ## References
 
 - Commits `a706f2e` (per-env data and combine), `10011e5` (the local report renamed).
-- [Testing strategy](../../using/explanation/testing-strategy.md), the module docstring of `template/_CI/tasks/preflight.py`.
+- [Testing strategy](../../using/explanation/testing-strategy.md), the module docstring of `template/_CI/tasks/verify.py`.

@@ -6,7 +6,7 @@ An annotated tour of what copier creates. Tree is for a project named `example_p
 example_project/
 ├── .copier-answers.yml          Copier state — template URL + answers + revision
 ├── .gitignore                   Includes .pypirc, dist/, reports/
-├── .pre-commit-config.yaml      Hooks: lint-commit, staged, preflight (pre-push), security-overrides
+├── .pre-commit-config.yaml      Hooks: lint-commit, staged, verify (pre-push), security-overrides
 ├── .security-overrides          pip-audit allow-list (vuln id → expiry)
 ├── .github/                     GitHub Actions workflows (absent if gitlab)
 │   └── workflows/
@@ -38,7 +38,7 @@ example_project/
 │       ├── gitlab.py            (Only if git_hosting_service=gitlab)
 │       ├── lint.py              ruff/validate-pyproject/pylint/ty/complexipy/commitizen
 │       ├── local.py             Your own tasks; never overwritten by copier update
-│       ├── preflight.py         Step registry; preflight + preflight.staged
+│       ├── verify.py         Step registry; verify + verify.staged
 │       ├── grade.py             pyscn
 │       ├── release.py           Validate, bump, changelog, dist, attest, publish, detect, tag, ship
 │       ├── sbom.py              CycloneDX SBOM composition

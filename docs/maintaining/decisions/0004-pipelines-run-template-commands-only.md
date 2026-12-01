@@ -26,7 +26,7 @@ only the push, with the address computed by `container.tag` in a job before it.
 
 ## Consequences
 
-- Parity. The pre-push hook and the CI job run the same `./workflow.cmd preflight`, character
+- Parity. The pre-push hook and the CI job run the same `./workflow.cmd verify`, character
   for character (ADR-0009), so reproducing a pipeline failure means typing what the log shows.
 - Every Python dependency a job uses is pinned in `uv.lock` and listed in the SBOM.
 - The Pages deploy goes through the legacy branch flow, which GitHub's own internal pipeline

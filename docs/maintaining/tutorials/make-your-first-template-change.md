@@ -31,7 +31,7 @@ This generates a project for each of the four knob cells once, the cartesian pro
 ./workflow.cmd test
 ```
 
-This generates a project with the default answers and runs the generated project's *own* gate inside it — `preflight --write`, then the bare `preflight` on the tree it wrote. If your change breaks the generated project's linters or docs build, this is where it surfaces.
+This generates a project with the default answers and runs the generated project's *own* gate inside it — `verify --write`, then the bare `verify` on the tree it wrote. If your change breaks the generated project's linters or docs build, this is where it surfaces.
 
 To reproduce a specific CI matrix cell instead, use `test.combo`:
 
