@@ -89,9 +89,7 @@ def test_commit_stage_is_one_invocation_of_the_per_file_steps(generated_project)
     # command a person would type. Handing over the list needed `sh -c … --paths="$*"`, since
     # Invoke reads a bare second filename as another task name.
     assert staged.get('pass_filenames') is False, 'the hook hands over a file list again'
-    assert staged['entry'] == './workflow.cmd verify.staged', (
-        f'the entry is not the bare command: {staged["entry"]!r}'
-    )
+    assert staged['entry'] == './workflow.cmd verify.staged', f'the entry is not the bare command: {staged["entry"]!r}'
 
 
 def test_commit_stage_filter_is_the_union_of_the_steps_it_runs(generated_project):
