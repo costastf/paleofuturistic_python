@@ -1227,7 +1227,7 @@ is set, including the half-set states that fail in a way the log does not explai
 <tbody>
 <tr>
 <td>GitLab</td>
-<td>Every job resolves from PyPI. The plan job hands the kaniko job no credentials even when the <code>JFROG_*</code> variables are set, and <code>index.login</code> says there is no fenced index: the index is what the credentials are for.</td>
+<td>Every job resolves from PyPI. The plan job hands the kaniko job no credentials even when the <code>JFROG_*</code> variables are set, and <code>index.login</code> mints nothing and says there is no fenced index: the index is what the credentials are for.</td>
 <td>Every uv call in every job resolves from the index. <code>index.login</code> writes a netrc for its host, the builder stage gets it as <code>INDEX_URL</code>, and the base image's registry is matched against its host.</td>
 </tr>
 <tr>
