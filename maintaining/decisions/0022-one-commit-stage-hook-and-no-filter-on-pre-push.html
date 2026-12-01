@@ -998,15 +998,15 @@
 tools concurrently: five banners, five reads of the index, five verdicts about five subsets of
 one commit. Separately, a <code>files:</code> filter on the pre-push hook meant a push carrying only
 <code>README.md</code> and <code>pyproject.toml</code>, which is exactly what the recovery loop produces after
-<code>preflight --write</code>, skipped the gate on the very push meant to prove it green, while CI still
+<code>verify --write</code>, skipped the gate on the very push meant to prove it green, while CI still
 ran it in full.</p>
 <h2 id="decision">Decision</h2>
 <ul>
-<li>The commit stage is one hook running <code>./workflow.cmd preflight.staged</code>, with
+<li>The commit stage is one hook running <code>./workflow.cmd verify.staged</code>, with
   <code>pass_filenames: false</code> because the task reads the index itself. The hook's <code>files:</code> pattern
   decides only whether it wakes, and an invariant asserts it is exactly the union of the
   registry's per-step filters.</li>
-<li>The pre-push hook runs <code>./workflow.cmd preflight</code> with no <code>files:</code> filter and no flag, so it
+<li>The pre-push hook runs <code>./workflow.cmd verify</code> with no <code>files:</code> filter and no flag, so it
   is the command the pipeline runs and nothing can pass locally that CI rejects.</li>
 <li>A third commit-stage hook runs <code>secure.validate-overrides</code> only when <code>.security-overrides</code> is
   staged.</li>
@@ -1021,7 +1021,7 @@ ran it in full.</p>
 </ul>
 <h2 id="references">References</h2>
 <ul>
-<li>Commits <code>71e37c7</code> (<code>preflight.staged</code>), <code>4e891d3</code> (filter removed from pre-push).</li>
+<li>Commits <code>71e37c7</code> (<code>verify.staged</code>), <code>4e891d3</code> (filter removed from pre-push).</li>
 <li><a href="../../using/reference/generated-project-tree.html">Configuration files: .pre-commit-config.yaml</a> in the generated docs, ADR-0009.</li>
 </ul></div>
             </div>

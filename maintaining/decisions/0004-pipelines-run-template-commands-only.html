@@ -1010,7 +1010,7 @@ has no Python. Until ADR-0043 it repeated in shell what <code>container.publish<
 only the push, with the address computed by <code>container.tag</code> in a job before it.</p>
 <h2 id="consequences">Consequences</h2>
 <ul>
-<li>Parity. The pre-push hook and the CI job run the same <code>./workflow.cmd preflight</code>, character
+<li>Parity. The pre-push hook and the CI job run the same <code>./workflow.cmd verify</code>, character
   for character (ADR-0009), so reproducing a pipeline failure means typing what the log shows.</li>
 <li>Every Python dependency a job uses is pinned in <code>uv.lock</code> and listed in the SBOM.</li>
 <li>The Pages deploy goes through the legacy branch flow, which GitHub's own internal pipeline

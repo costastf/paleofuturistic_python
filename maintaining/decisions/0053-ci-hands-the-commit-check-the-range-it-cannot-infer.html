@@ -1009,12 +1009,12 @@ for CI. On a pull request that is the base and head of the request; on a push it
 push added, <code>github.event.before</code> to <code>github.sha</code>. The checkout fetches full history so both
 ends resolve. A first push to a branch has no before, so the task falls through to the
 tracking branch and then the tip, as before.</p>
-<p>On GitHub this is the parent's <code>lint</code> job and a generated project's two <code>Preflight</code> jobs. On
-GitLab a generated project's <code>preflight</code> job exports the merge request's diff base, else
+<p>On GitHub this is the parent's <code>lint</code> job and a generated project's two <code>Verify</code> jobs. On
+GitLab a generated project's <code>verify</code> job exports the merge request's diff base, else
 the push's before, to the pipeline's commit, with <code>GIT_DEPTH: 0</code> for the same reason.</p>
 <h2 id="consequences">Consequences</h2>
 <ul>
-<li>A pull request with one bad message among several fails <code>Preflight</code>, which is the job a
+<li>A pull request with one bad message among several fails <code>Verify</code>, which is the job a
   branch rule requires. A push of several commits is checked whole.</li>
 <li>The first push of a new branch has an all-zero <code>before</code>, which resolves to nothing. The
   range reader then tries the remote's default branch by name, <code>origin/&lt;default branch&gt;</code>,

@@ -1032,22 +1032,22 @@ Do not add any files like README, LICENSE etc.</p>
 <p>Run the following commands in your project directory to connect to the remote
 (replace your_handle / test_260708 with your git remote handle / project name here and in the following examples):</p>
 <pre class="highlight"><code class="language-bash">git remote add origin git@github.com:your_handle/test_260708.git
-./workflow.cmd preflight --write
+./workflow.cmd verify --write
 git add README.md
 git commit -m "docs: point the build badge at the repository"
 git push -u origin main</code></pre>
-<p>Preflight might fail if you did some more exotic edits than the example above.
+<p><code>verify</code> might fail if you did some more exotic edits than the example above.
 Don't worry.
 It will tell you what to fix; do that, commit and then try to push all.
-Note that preflight also runs as a QA gate before actually pushing.</p>
-<p>The first preflight wrote the build badge to your README.
+Note that <code>verify</code> also runs as a QA gate before actually pushing.</p>
+<p>The first <code>verify</code> run wrote the build badge to your README.
 It could not be written before now, because it's built from <code>git remote get-url origin</code>.
 This is the one badge you fill in 'by hand', once.
-The four others — version, Python, coverage and pyscn — are measured from your project, so <code>preflight --write</code> has been keeping them current since the first tutorial.</p>
+The four others — version, Python, coverage and pyscn — are measured from your project, so <code>verify --write</code> has been keeping them current since the first tutorial.</p>
 <p>Go to your git remote.
 A couple of pipelines will have started running.
 For now only Continuous Integration is the interesting one.
-It runs the same preflight as before, this time where everyone can see its outcome.</p>
+It runs the same <code>verify</code> as before, this time where everyone can see its outcome.</p>
 <h2 id="step-3-cut-the-release">Step 3 — Cut the release</h2>
 <pre class="highlight"><code class="language-bash">./workflow.cmd release -i minor</code></pre>
 <p>The <code>-i minor</code> is your explicit choice. Valid values: <code>major</code>, <code>minor</code>, <code>patch</code>, <code>alpha</code>, <code>beta</code>, <code>rc</code>.</p>

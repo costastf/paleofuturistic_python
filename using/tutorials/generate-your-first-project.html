@@ -1054,7 +1054,7 @@ You are probably not surprised to hear these commands are already set to run bef
 With the pre-commit check (both CLI and hook) format will not edit your files as it does when you invoke it stand-alone.
 Your commit message and SBOM security overrides are also checked before landing a commit.</p>
 <p>Now run:</p>
-<pre class="highlight"><code class="language-bash">./workflow.cmd preflight --write</code></pre>
+<pre class="highlight"><code class="language-bash">./workflow.cmd verify --write</code></pre>
 <p>This is a more robust check on your project.
 It will perform all checks above, except for the pip-audit from <code>secure</code>, because that is not related to code changes and does not give deterministic results.
 (Today's green might be red tomorrow for pip-audit.)
@@ -1064,13 +1064,13 @@ If you want those checks as well, then add the flag <code>--audit-dependencies</
 A fresh project needs the <code>--write</code> on first run to set the badges to a correct value.
 The default use is without that flag.
 Then it will fail on stale badges.</p>
-<p>Next to that, preflight runs pytest over all Python interpreters (with tox) and checks if the documentation renders correctly.
-Preflight is also the command that executes before making a git push; more on that later.</p>
+<p>Next to that, <code>verify</code> runs pytest over all Python interpreters (with tox) and checks if the documentation renders correctly.
+<code>verify</code> is also the command that executes before making a git push; more on that later.</p>
 <h2 id="step-4-see-the-docs">Step 4 — See the docs</h2>
 <p>Run the following command:</p>
 <pre class="highlight"><code class="language-bash">./workflow.cmd document</code></pre>
 <p>A browser tab opens with the generated project's documentation — its own Diátaxis-structured site, ready to extend.
-The badges should reflect the state of your project if you just ran <code>preflight</code>.
+The badges should reflect the state of your project if you just ran <code>verify</code>.
 (The build badge should still be grey for now, because it will point to the state of your CI/CD system configured later.)</p>
 <h2 id="step-5-commit-using-conventional-commits">Step 5 — Commit using Conventional Commits</h2>
 <p>Commit messages must follow <a href="https://www.conventionalcommits.org/">Conventional Commits</a> — the lint step rejects anything that doesn't parse.

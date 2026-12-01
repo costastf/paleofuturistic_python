@@ -1008,7 +1008,7 @@ exists to make deliberate rather than permanent.</p>
 It sets <code>exclude-newer</code> to today, or to <code>--boundary</code>, asks <code>uv tree --outdated</code> under the new
 date which direct pins have a newer release, rewrites those pins in place, and runs
 <code>uv lock --upgrade</code> for the rest. It prints every move, direct and transitive, and ends by
-saying to run <code>preflight</code> and commit <code>pyproject.toml</code> and <code>uv.lock</code> together. It does not
+saying to run <code>verify</code> and commit <code>pyproject.toml</code> and <code>uv.lock</code> together. It does not
 commit: the new versions have to pass the gate first, and what to do when they do not is the
 owner's call.</p>
 <p>The <code>uv</code> pin is held back. Its version is tied to the base image's digest, and

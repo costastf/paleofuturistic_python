@@ -1060,7 +1060,7 @@
 <td>Serves the site on localhost; the inventories <code>document.build</code> fetches are cached by then.</td>
 </tr>
 <tr>
-<td><code>preflight.staged</code></td>
+<td><code>verify.staged</code></td>
 <td>The per-file checks above, on staged files.</td>
 </tr>
 <tr>
@@ -1084,7 +1084,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>test.tox</code>, <code>preflight.tox</code></td>
+<td><code>test.tox</code>, <code>verify.tox</code></td>
 <td><em>Index</em>, for an environment per interpreter in <code>env_list</code> (uv's cache serves what it has); <em>interpreters</em> the machine lacks.</td>
 <td>The same, through the two variables; the netrc <code>index.login</code> wrote supplies the credentials.</td>
 </tr>
@@ -1134,8 +1134,8 @@
 <td>Unchanged, or <code>DEPS_IMAGE_REGISTRY</code> anonymously on GitHub.</td>
 </tr>
 <tr>
-<td><code>preflight</code></td>
-<td>The union of <code>document.build</code>, <code>preflight.tox</code> and <code>build</code>; <code>--audit-dependencies</code> adds <code>secure.audit</code>.</td>
+<td><code>verify</code></td>
+<td>The union of <code>document.build</code>, <code>verify.tox</code> and <code>build</code>; <code>--audit-dependencies</code> adds <code>secure.audit</code>.</td>
 <td>The same union, through the fence.</td>
 </tr>
 </tbody>
@@ -1206,8 +1206,8 @@
 <td><code>gcr.io</code>, for the kaniko executor image, or the docker remote <code>KANIKO_IMAGE</code> names; the base image, from <code>ghcr.io</code> or the docker remote, with the index identity when the remote is on the index host; <em>index</em> inside the build; <code>CI_REGISTRY</code>, for the push.</td>
 </tr>
 <tr>
-<td><code>preflight</code></td>
-<td><code>CI_REGISTRY</code>, for the deps image and for <code>container.audit</code>; <em>Artifactory</em> for <code>index.login</code>; then everything <code>preflight</code> reaches above.</td>
+<td><code>verify</code></td>
+<td><code>CI_REGISTRY</code>, for the deps image and for <code>container.audit</code>; <em>Artifactory</em> for <code>index.login</code>; then everything <code>verify</code> reaches above.</td>
 </tr>
 <tr>
 <td><code>secure</code></td>
@@ -1236,14 +1236,14 @@
 <td><code>github.com</code>, for the actions; <code>releases.astral.sh</code> or <code>UV_MANIFEST_FILE</code>, for uv; the base image, from <code>ghcr.io</code> or the docker remote, with the index identity when the remote is on the index host; <em>index</em> inside the build; the <em>deps registry</em>, for the push; <em>Artifactory</em>, for the credentials when the fence is set.</td>
 </tr>
 <tr>
-<td><code>preflight</code></td>
+<td><code>verify</code></td>
 <td><code>continuous-integration.yaml</code></td>
-<td>The <em>deps registry</em>, for the deps image; <em>Artifactory</em> for <code>index.login</code>; then everything <code>preflight</code> reaches above.</td>
+<td>The <em>deps registry</em>, for the deps image; <em>Artifactory</em> for <code>index.login</code>; then everything <code>verify</code> reaches above.</td>
 </tr>
 <tr>
-<td><code>preflight-from-fork</code></td>
+<td><code>verify-from-fork</code></td>
 <td><code>continuous-integration.yaml</code></td>
-<td><code>github.com</code> for the actions, <code>releases.astral.sh</code> for uv; <em>index</em> and <em>interpreters</em> at job time, with no fence credentials; then <code>preflight</code>.</td>
+<td><code>github.com</code> for the actions, <code>releases.astral.sh</code> for uv; <em>index</em> and <em>interpreters</em> at job time, with no fence credentials; then <code>verify</code>.</td>
 </tr>
 <tr>
 <td><code>secure</code>, <code>secure-from-fork</code></td>

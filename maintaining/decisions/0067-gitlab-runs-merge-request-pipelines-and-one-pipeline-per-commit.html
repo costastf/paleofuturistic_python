@@ -998,13 +998,13 @@
 pipeline. This might be because of the only, except, or rules keywords.</code></pre>
 <p>The pipeline file had no <code>workflow:</code> block, and GitLab's defaults then pull in two directions.
 A job with no <code>rules:</code> keeps the legacy default of <code>except: merge_requests</code>, so
-<code>plan-deps-image</code>, <code>build-deps-image</code> and <code>preflight</code> were left out of the merge request
+<code>plan-deps-image</code>, <code>build-deps-image</code> and <code>verify</code> were left out of the merge request
 pipeline. A job with <code>rules:</code> is evaluated against the merge request, and <code>secure</code> has a
 <code>changes:</code> rule that matched because the request updated <code>uv.lock</code>. GitLab therefore built a
 merge request pipeline holding <code>secure</code> alone, and refused it for needing a job it did not
 have. Every merge request that touches the dependency surface, which a template update
 always does, hit the same wall.</p>
-<p><code>preflight</code> already read <code>CI_MERGE_REQUEST_DIFF_BASE_SHA</code> to check the commits a request
+<p><code>verify</code> already read <code>CI_MERGE_REQUEST_DIFF_BASE_SHA</code> to check the commits a request
 adds (ADR-0053), so the pipeline meant to run for merge requests and never said so. The
 GitHub workflows run on <code>push</code> and <code>pull_request</code> both; GitLab had the first half only.</p>
 <h2 id="decision">Decision</h2>
@@ -1019,7 +1019,7 @@ that is the source of an open merge request:</p>
       when: never
     - if: $CI_COMMIT_BRANCH</code></pre>
 <p>With a <code>workflow:</code> block present, a job with no <code>rules:</code> is in every pipeline the block
-admits, so the deps image and <code>preflight</code> now run for a merge request and <code>secure</code> finds the
+admits, so the deps image and <code>verify</code> now run for a merge request and <code>secure</code> finds the
 job it needs. <code>changes:</code> in a merge request pipeline compares against the target branch,
 which is the comparison the audit's rule wanted. The schedule rule comes before the refusal
 so a scheduled audit on a branch with an open request is never suppressed.</p>
@@ -1043,7 +1043,7 @@ the one that keeps <code>publish</code> on pushes to the default branch.</p>
 <h2 id="references">References</h2>
 <ul>
 <li><a href="0053-ci-hands-the-commit-check-the-range-it-cannot-infer.html">ADR-0053</a>, which gave
-  <code>preflight</code> the merge request's diff base to check against.</li>
+  <code>verify</code> the merge request's diff base to check against.</li>
 <li><a href="0049-publish-is-one-sequence.html">ADR-0049</a>, the release tag's origin.</li>
 <li><a href="https://docs.gitlab.com/ci/yaml/workflow/#switch-between-branch-pipelines-and-merge-request-pipelines">GitLab: switch between branch pipelines and merge request pipelines</a>,
   the block's source.</li>

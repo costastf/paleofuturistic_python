@@ -1024,13 +1024,13 @@ index and an installer read them moves all of it to the push that introduced it.
 <td><a href="https://validate-pyproject.readthedocs.io/">validate-pyproject</a></td>
 <td><code>pyproject.toml</code></td>
 <td>Fields the <a href="https://packaging.python.org/en/latest/specifications/pyproject-toml/">pyproject.toml spec</a> does not define or types it does not allow, invalid PEP 508 requirements and PEP 440 versions, unknown trove classifiers, malformed SPDX expressions, <code>include-group</code> references to groups that do not exist, and <code>[tool.*]</code> tables it has schemas for.</td>
-<td><code>lint.pyproject</code>: the commit hook when <code>pyproject.toml</code> is staged, the <code>lint</code> aggregator, and <code>preflight</code>.</td>
+<td><code>lint.pyproject</code>: the commit hook when <code>pyproject.toml</code> is staged, the <code>lint</code> aggregator, and <code>verify</code>.</td>
 </tr>
 <tr>
 <td><a href="https://twine.readthedocs.io/en/stable/#twine-check">twine check --strict</a></td>
 <td>The built wheel and sdist</td>
 <td>Metadata PyPI's upload endpoint would reject, and a long description that does not render, which <code>--strict</code> turns from a warning into a failure.</td>
-<td><code>build.package</code>: inside <code>build</code>, <code>release.dist</code> and <code>preflight</code>.</td>
+<td><code>build.package</code>: inside <code>build</code>, <code>release.dist</code> and <code>verify</code>.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/jwodder/check-wheel-contents">check-wheel-contents</a></td>

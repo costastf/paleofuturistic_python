@@ -1009,7 +1009,7 @@ cd paleofuturistic_python</code></pre>
 <p>This generates a project for each of the four knob cells once, the cartesian product of git host × Pages, and asserts structural invariants over the results — the right files exist, conditional content matches the chosen knobs, nothing forbidden ships. It's the best signal-per-second check and should be your default while iterating.</p>
 <h2 id="step-4-run-one-full-cell">Step 4. Run one full cell</h2>
 <pre class="highlight"><code class="language-bash">./workflow.cmd test</code></pre>
-<p>This generates a project with the default answers and runs the generated project's <em>own</em> gate inside it — <code>preflight --write</code>, then the bare <code>preflight</code> on the tree it wrote. If your change breaks the generated project's linters or docs build, this is where it surfaces.</p>
+<p>This generates a project with the default answers and runs the generated project's <em>own</em> gate inside it — <code>verify --write</code>, then the bare <code>verify</code> on the tree it wrote. If your change breaks the generated project's linters or docs build, this is where it surfaces.</p>
 <p>To reproduce a specific CI matrix cell instead, use <code>test.combo</code>:</p>
 <pre class="highlight"><code class="language-bash">./workflow.cmd test.combo --git-hosting-service gitlab --no-integrate-pages</code></pre>
 <p>If your change touches the coverage ratchet, the CI badge, or the dependency audit, add <code>--mature</code> instead — the ordinary cells generate a pristine day-one project and never exercise any of the three. See <a href="../how-to/test-the-template.html#why-a-matured-cell">Why a matured cell</a>.</p>

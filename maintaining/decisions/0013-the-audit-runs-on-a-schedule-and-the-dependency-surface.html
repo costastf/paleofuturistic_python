@@ -1016,7 +1016,7 @@ branch. Three placements were tried or considered, and each had a failure mode:<
   ratchet bump or a version bump does not fire a full audit of an untouched dependency set.</li>
 </ul>
 <p>Publishing is gated separately: <code>release.dist</code> audits before it builds, because that is the
-moment the outside world is exposed. <code>preflight --audit-dependencies</code> adds the step locally;
+moment the outside world is exposed. <code>verify --audit-dependencies</code> adds the step locally;
 the bare gate never runs it. In this repository's own matrix the audit rides with the matured
 cell only, so a transient advisory-service error fails one job instead of five.</p>
 <h2 id="consequences">Consequences</h2>

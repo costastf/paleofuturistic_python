@@ -1259,7 +1259,7 @@ is set, including the half-set states that fail in a way the log does not explai
 <tbody>
 <tr>
 <td>GitLab, GitHub</td>
-<td>The tox matrix fetches each interpreter the deps image lacks from GitHub's releases. Behind a fence that fetch fails, and <code>preflight</code> with it, for every environment whose interpreter is missing.</td>
+<td>The tox matrix fetches each interpreter the deps image lacks from GitHub's releases. Behind a fence that fetch fails, and <code>verify</code> with it, for every environment whose interpreter is missing.</td>
 <td>uv fetches them from the mirror. Nothing else changes; in the open the variable is harmless.</td>
 </tr>
 <tr>
@@ -1541,12 +1541,12 @@ is set, including the half-set states that fail in a way the log does not explai
 <tbody>
 <tr>
 <td>GitLab, GitHub</td>
-<td><code>document.build</code> fetches the two inventories. With runner egress it works; inside the fence the fetch fails and <code>preflight</code> fails with it, because the build is part of the gate.</td>
+<td><code>document.build</code> fetches the two inventories. With runner egress it works; inside the fence the fetch fails and <code>verify</code> fails with it, because the build is part of the gate.</td>
 <td>The build fetches nothing, or fetches the hosted copies; cross-references to the standard library and typing-extensions resolve only with the copies.</td>
 </tr>
 <tr>
 <td>Your machine</td>
-<td>The same, on <code>document.build</code> and <code>preflight</code>.</td>
+<td>The same, on <code>document.build</code> and <code>verify</code>.</td>
 <td>The same.</td>
 </tr>
 <tr>

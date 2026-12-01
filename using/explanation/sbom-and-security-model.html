@@ -1048,7 +1048,7 @@ ignore. It is triggered on the axes it varies along instead:</p>
 </ul>
 <p>It is deliberately <em>not</em> part of <code>build</code>. The SBOM is (see Layer 2 — <code>uv build</code> ships it inside
 the wheel); the audit is not, because coupling them would mean a newly published CVE making it
-impossible to build a wheel from code that built yesterday. <code>./workflow.cmd preflight
+impossible to build a wheel from code that built yesterday. <code>./workflow.cmd verify
 --audit-dependencies</code> runs it locally alongside everything else.</p>
 <h2 id="layer-2-cyclonedx-sbom">Layer 2 — CycloneDX SBOM</h2>
 <p><code>./workflow.cmd secure.sbom-extract --write</code> generates a <a href="https://cyclonedx.org/">CycloneDX</a> 1.7 bill of materials and writes it to <code>src/&lt;your_package&gt;/sbom.cdx.json</code>. Because that path is inside the package data tree, <code>uv build</code> automatically ships the SBOM <strong>inside the wheel</strong> — a downstream consumer unpacks the wheel and finds <code>&lt;your_package&gt;/sbom.cdx.json</code> alongside the Python modules.</p>

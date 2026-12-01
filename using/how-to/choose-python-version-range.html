@@ -997,7 +997,7 @@
 <ul>
 <li><strong><code>requires-python</code></strong> in <code>pyproject.toml</code> is set to <code>&gt;=&lt;min&gt;</code>.</li>
 <li><strong><code>tool.tox</code> envs</strong> are generated for each minor version from <code>&lt;min&gt;</code> to <code>&lt;max&gt;</code> inclusive.</li>
-<li><strong>CI</strong> in <code>.github/workflows/</code> or <code>.gitlab-ci.yml</code> runs <code>preflight</code>, whose tox step covers the same range. Trimming <code>env_list</code> shortens it locally and in CI together.</li>
+<li><strong>CI</strong> in <code>.github/workflows/</code> or <code>.gitlab-ci.yml</code> runs <code>verify</code>, whose tox step covers the same range. Trimming <code>env_list</code> shortens it locally and in CI together.</li>
 <li><strong>PyPI classifiers</strong> (<code>Programming Language :: Python :: 3.X</code>) match the range.</li>
 </ul>
 <h2 id="constraints-enforced-at-generation-time">Constraints enforced at generation time</h2>
@@ -1012,7 +1012,7 @@
 <p>To support additional minor versions after generation:</p>
 <ol>
 <li>Update <code>pyproject.toml</code>'s <code>requires-python</code> and the classifier list.</li>
-<li>Add a new <code>tox</code> env in <code>pyproject.toml</code>'s <code>[tool.tox]</code> section. CI needs nothing: its <code>preflight</code> job follows <code>env_list</code>.</li>
+<li>Add a new <code>tox</code> env in <code>pyproject.toml</code>'s <code>[tool.tox]</code> section. CI needs nothing: its <code>verify</code> job follows <code>env_list</code>.</li>
 <li>Run <code>./workflow.cmd test.tox --env=py3XX</code> against the new version to catch incompatibilities.</li>
 </ol>
 <p>For a cleaner re-derivation, <code>uvx copier update --trust</code> after the template's choices list expands will regenerate all three locations in lockstep — see <a href="update-existing-project-with-copier.html">Update an existing project with copier</a>.</p>

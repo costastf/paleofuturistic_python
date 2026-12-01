@@ -1068,7 +1068,7 @@ asks <code>pypi.org</code> for the newest uv to pin and <code>ghcr.io</code> for
 so when it uses the committed pin instead. Both are fine.</p>
 <h2 id="step-3-run-the-gate">Step 3 — Run the gate</h2>
 <pre class="highlight"><code class="language-bash">cd my-widget
-./workflow.cmd preflight</code></pre>
+./workflow.cmd verify</code></pre>
 <p>The first task syncs the environment from the lock, through the index. If your machine has no
 egress at all, one task fails: <code>document.build</code> fetches two object inventories from
 <code>docs.python.org</code> and <code>typing-extensions.readthedocs.io</code> for cross-references. Drop the two
@@ -1156,7 +1156,7 @@ Artifactory too. <a href="../reference/fencing-options.html">Fencing options</a>
 <pre class="highlight"><code class="language-bash">git push -u origin main</code></pre>
 <p>Every job that fetches logs in first and says so. On GitLab the plan job prints
 <code>Index credentials minted for widgets-ci at https://pkgs.example.com from the job ID token.</code>
-and hands them to the kaniko job; <code>preflight</code>, <code>secure</code> and <code>publish</code> each print
+and hands them to the kaniko job; <code>verify</code>, <code>secure</code> and <code>publish</code> each print
 <code>Logged in to pkgs.example.com as widgets-ci; credentials in /root/.netrc for this job.</code>
 before anything else. On GitHub the same lines appear, with the token minted from the Actions
 endpoint. The first job inside the image runs <code>container.audit</code> and reports no credential

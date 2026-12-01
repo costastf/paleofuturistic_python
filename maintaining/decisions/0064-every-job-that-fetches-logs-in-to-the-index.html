@@ -995,7 +995,7 @@
 <h2 id="context">Context</h2>
 <p>ADR-0063 handed the fence's credentials to the deps-image build and to the upload, on the
 reading that the other jobs run inside the synced image and fetch nothing. That reading was
-wrong. <code>preflight</code> runs the tox matrix, which creates an environment per interpreter beyond
+wrong. <code>verify</code> runs the tox matrix, which creates an environment per interpreter beyond
 the one the image carries and installs each from the index, and uv fetches the interpreters
 themselves. <code>publish</code> runs <code>uv build</code>, which fetches the build backend. The plan job installs
 uv with pip. Behind a fence, each of these fails on its first request.</p>
@@ -1004,7 +1004,7 @@ uv with pip. Behind a fence, each of these fails on its first request.</p>
 <h2 id="decision">Decision</h2>
 <p>One task, <code>index.login</code>, writes a netrc entry for the index host from the credentials
 <code>index_login</code> finds, so uv, tox-uv and pip, which all read the netrc, authenticate for the
-rest of the job. <code>preflight</code>, <code>secure</code> and <code>publish</code> run it first, on both hosts. It prints
+rest of the job. <code>verify</code>, <code>secure</code> and <code>publish</code> run it first, on both hosts. It prints
 where it logged in and never what with, and with no fence configured it says so and writes
 nothing.</p>
 <p>On GitLab the ID token moves from two jobs to the pipeline's <code>default:</code> block, so every job

@@ -988,7 +988,7 @@
 <a href="https://packaging.python.org/en/latest/specifications/">PyPA specifications index</a>, for anyone
 deciding whether the template fits. Every generated project ships its own copy of this table,
 written for that project's settings, under <em>Developer → Reference → Packaging specifications</em>.</p>
-<p>"Gate" means a check that fails <code>./workflow.cmd preflight</code>, and so the pre-push hook and the
+<p>"Gate" means a check that fails <code>./workflow.cmd verify</code>, and so the pre-push hook and the
 pipeline. The template's own test suite (<code>tests/test_packaging_specs.py</code>) builds a generated
 project and checks its sdist and wheel against these specs on every template change.</p>
 <h2 id="summary">Summary</h2>

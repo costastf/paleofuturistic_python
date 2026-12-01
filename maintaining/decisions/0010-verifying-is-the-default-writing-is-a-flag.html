@@ -1001,7 +1001,7 @@ verifying side was a second implementation of the generating side, the two drift
 gate stopped meaning anything.</p>
 <h2 id="decision">Decision</h2>
 <ul>
-<li>The bare command compares; <code>--write</code> updates. <code>preflight</code> with no flag is the gate the hooks
+<li>The bare command compares; <code>--write</code> updates. <code>verify</code> with no flag is the gate the hooks
   and the pipeline run, so reproducing a failure needs no flag.</li>
 <li>Every derived value, the four badges and <code>fail_under</code>, is written through one function,
   <code>apply_badge</code>, with a <code>write</code> parameter. What verifying compares is exactly what writing would
@@ -1016,7 +1016,7 @@ gate stopped meaning anything.</p>
 </ul>
 <h2 id="consequences">Consequences</h2>
 <ul>
-<li>A freshly generated project needs one <code>preflight --write</code> to fill in <code>coverage-unknown</code> and
+<li>A freshly generated project needs one <code>verify --write</code> to fill in <code>coverage-unknown</code> and
   <code>pyscn-not rated</code>, and one more after <code>git remote add origin</code>.</li>
 <li>A value that cannot be computed at all fails <code>--write</code> too, so "wrote nothing, exited 0" cannot
   let a stale badge reach the default branch.</li>
