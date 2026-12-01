@@ -542,9 +542,21 @@ def hook_stages(hook):
     return hook.get('stages') or ['pre-commit']
 
 
+def launcher_command(project):
+    """Return the command `workflow.cmd` runs on sh, which every hook entry starts with (ADR-0069).
+
+    Read from the launcher's own line, `: ; exec <command> "$@"`, so the hooks are held to
+    the launcher as shipped rather than to a copy of it kept here.
+    """
+    line = (project / 'workflow.cmd').read_text(encoding='utf-8').splitlines()[1]
+    match = re.fullmatch(r': ; exec (.+) "\$@"', line)
+    assert match, f'the launcher no longer has the sh line the hooks are derived from: {line!r}'
+    return match.group(1)
+
+
 def invoked_task(hook):
-    """Return the workflow task a hook runs, seeing through any `sh -c …` wrapper."""
-    match = re.search(r'\./workflow\.cmd\s+([\w.-]+)', hook['entry'])
+    """Return the workflow task a hook runs: the word after the launcher's own command."""
+    match = re.search(r'--search-root _CI\s+([\w.-]+)', hook['entry'])
     return match.group(1) if match else ''
 
 

@@ -131,5 +131,6 @@ nav:
       - ADR-0066 GitHub pushes the deps image where a variable says, and pulls it anonymously: maintaining/decisions/0066-github-pushes-the-deps-image-where-a-variable-says-and-pulls-it-anonymously.md
       - ADR-0067 GitLab runs merge request pipelines, and one pipeline per commit: maintaining/decisions/0067-gitlab-runs-merge-request-pipelines-and-one-pipeline-per-commit.md
       - ADR-0068 Every command a task runs writes UTF-8: maintaining/decisions/0068-every-command-a-task-runs-writes-utf-8.md
+      - "ADR-0069 Hooks run the launcher's command, not the launcher": maintaining/decisions/0069-hooks-run-the-launchers-command-not-the-launcher.md
 
 copyright: Copyright &copy; 2024 <a href="https://schubergphilis.com/">Schuberg Philis</a>

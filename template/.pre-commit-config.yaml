@@ -1,13 +1,22 @@
 # `pre-commit install` installs every type listed here, so the pre-push hook below is
 # wired up by the same bootstrap step as the rest.
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
+#
+# Every entry is the command `workflow.cmd` runs, not `workflow.cmd` itself (ADR-0069).
+# pre-commit does not hand an entry to a shell: it reads the first word's shebang and starts
+# that interpreter, so `./workflow.cmd verify` becomes `/bin/sh ./workflow.cmd verify`, which
+# no Windows machine has. `sh -c '…'` works where git put its own sh on PATH, which is a hook
+# started by `git commit` and not a `pre-commit run` typed in PowerShell. `uv` is on PATH
+# wherever the launcher works at all, so these entries run the same on every system and
+# nothing has to be wrapped. An invariant holds each one to the launcher's own line.
 repos:
   - repo: local
     hooks:
       - id: lint-commit
         name: Lint commit message (commitizen)
         description: "Example: feat: added new feature"
-        entry: sh -c './workflow.cmd lint.commitizen --commit-msg-file="$1"' --
+        # pre-commit appends the message file, and invoke reads it as the option's value.
+        entry: uv run python _CI/lib/vendor/bin/invoke --search-root _CI lint.commitizen --commit-msg-file
         language: system
         pass_filenames: true
         stages: [commit-msg]
@@ -19,8 +28,8 @@ repos:
       # legible verdict rather than saved seconds.
       #
       # `pass_filenames: false` and no arguments, because `verify.staged` reads the index
-      # itself. That is what lets this line be the command you would type, and it means the two
-      # do the same thing.
+      # itself. That is what lets this line carry nothing but the task, and it means the hook
+      # and `./workflow.cmd verify.staged` do the same thing.
       #
       # `files:` decides whether this hook *runs*, not what it looks at. Stage only a `.md` and
       # it is skipped; stage a `.py` and the task reads the whole index, applying each step's
@@ -35,7 +44,7 @@ repos:
       # `verify` makes without a flag.
       - id: staged
         name: Check staged files (formatting, ruff, pyproject, pylint, complexipy)
-        entry: ./workflow.cmd verify.staged
+        entry: uv run python _CI/lib/vendor/bin/invoke --search-root _CI verify.staged
         language: system
         pass_filenames: false
         files: ^((_CI/tasks/|src/|tests/).*\.py|pyproject\.toml)$
@@ -51,9 +60,9 @@ repos:
       # safe from a hook. `verify --write` updates the badges and ratchets `fail_under`;
       # those writes belong to a deliberate run, not to a push.
       #
-      # It also means this hook and the CI pipeline run the same command, character for
-      # character, so nothing in CI can reject what this accepted and reproducing a pipeline
-      # failure needs no flag. There is deliberately no flag to make it run *less*: `env_list`
+      # It also means this hook and the CI pipeline run the same task with the same flags,
+      # which is to say none, so nothing in CI can reject what this accepted and reproducing a
+      # pipeline failure needs no flag. There is deliberately no flag to make it run *less*: `env_list`
       # in pyproject.toml is what shortens the matrix, and it shortens CI with it.
       # `SKIP=verify git push` is the escape hatch — unlike git's `--no-verify` it leaves the
       # other hooks in place. See docs/developer/how-to/skip-a-check.md.
@@ -65,13 +74,13 @@ repos:
       # absence.
       - id: verify
         name: Verify (ty (types), commit messages (commitizen), docs build, pyscn, test matrix, wheel, derived files)
-        entry: ./workflow.cmd verify
+        entry: uv run python _CI/lib/vendor/bin/invoke --search-root _CI verify
         language: system
         pass_filenames: false
         stages: [pre-push]
       - id: security-overrides
         name: Validate .security-overrides
-        entry: ./workflow.cmd secure.validate-overrides
+        entry: uv run python _CI/lib/vendor/bin/invoke --search-root _CI secure.validate-overrides
         language: system
         pass_filenames: false
         files: ^\.security-overrides$

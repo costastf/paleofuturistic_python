@@ -32,6 +32,7 @@ from .support import (
     hook_stages,
     imported_names,
     invoked_task,
+    launcher_command,
     load_generated_shared,
     parameter_defaults,
     per_file_step_filters,
@@ -85,11 +86,12 @@ def test_commit_stage_is_one_invocation_of_the_per_file_steps(generated_project)
         f'the commit stage runs {invoked}, so it no longer pays startup exactly once for the code checks'
     )
     staged = next(hook for hook in code_hooks if invoked_task(hook) == 'verify.staged')
-    # No filenames and no wrapper: the task reads the index itself, so this entry is the same
-    # command a person would type. Handing over the list needed `sh -c … --paths="$*"`, since
+    # No filenames and no wrapper: the task reads the index itself, so this entry carries
+    # nothing but the task. Handing over the list needed `sh -c … --paths="$*"`, since
     # Invoke reads a bare second filename as another task name.
     assert staged.get('pass_filenames') is False, 'the hook hands over a file list again'
-    assert staged['entry'] == './workflow.cmd verify.staged', f'the entry is not the bare command: {staged["entry"]!r}'
+    expected = f'{launcher_command(project)} verify.staged'
+    assert staged['entry'] == expected, f'the entry is not the bare task: {staged["entry"]!r}'
 
 
 def test_commit_stage_filter_is_the_union_of_the_steps_it_runs(generated_project):
@@ -164,7 +166,7 @@ def test_whole_program_gate_runs_on_pre_push_without_writing(generated_project):
 
     It needs no flag to be safe: `verify` only compares by default and `--write` is opt-in, which
     is the point of that inversion — the hook, the pipeline, and the command you type to
-    reproduce a failure are all the same string.
+    reproduce a failure all run the task bare.
     """
     project, _ = generated_project
     hooks = {hook['id']: hook for hook in pre_commit_hooks(project)}
@@ -1158,3 +1160,24 @@ def functions_defined(source):
 def keyword_only(function):
     """The names of a function's keyword-only parameters."""
     return [argument.arg for argument in function.args.kwonlyargs]
+
+
+def test_every_hook_runs_the_launchers_command_and_no_shell(generated_project):
+    """Each hook entry is the launcher's own sh line plus the task: no `./workflow.cmd`, no `sh -c` (ADR-0069).
+
+    pre-commit starts an entry through the shebang of its first word, so `./workflow.cmd …`
+    becomes `/bin/sh ./workflow.cmd …` and fails on Windows, where no `/bin/sh` exists. The
+    first project worked on from Windows wrapped every entry in `sh -c`, which works for a hook
+    `git commit` starts, since git puts its own `sh` on PATH there, and not for a
+    `pre-commit run` typed in PowerShell. `uv` is on PATH wherever the launcher works at all,
+    so the entries carry its command and run the same on every system. Read from the launcher,
+    so a change there fails here rather than leaving the hooks behind.
+    """
+    project, _ = generated_project
+    command = launcher_command(project)
+    for hook in pre_commit_hooks(project):
+        entry = hook['entry']
+        assert entry.startswith(f'{command} '), f'{hook["id"]} does not start with the launcher command: {entry!r}'
+        assert 'workflow.cmd' not in entry, f'{hook["id"]} runs the launcher, which pre-commit starts through /bin/sh'
+        assert not entry.startswith('sh '), f'{hook["id"]} needs a shell pre-commit has only where git provides one'
+        assert invoked_task(hook), f'{hook["id"]} names no task: {entry!r}'
