@@ -20,6 +20,8 @@ INDEX_NAMES = (
     'index_login',
     'registry_of',
     'fenced_registry',
+    'credential_source',
+    'configured_index_url',
     'build_environment',
     'build_arguments',
     'deps_build_command',
@@ -191,6 +193,31 @@ def test_nothing_happens_in_the_open(generated_project, tmp_path):
     assert helpers['requests'] == []
     assert not netrc.exists(), 'a netrc was written with nothing to put in it'
     assert helpers['printed'] == ['No fenced index configured; nothing to log in to.']
+
+
+@pytest.mark.parametrize(
+    ('credentials', 'named'),
+    [
+        (
+            {'JFROG_URL': FENCE['JFROG_URL'], 'JFROG_PROJECT': 'widget', 'JFROG_ID_TOKEN': 'jwt'},
+            'JFROG_URL and JFROG_PROJECT are',
+        ),
+        ({'INDEX_USERNAME': 'jane', 'INDEX_PASSWORD': 'personal-token'}, 'INDEX_PASSWORD is'),
+    ],
+)
+def test_credentials_without_an_index_are_named_and_not_minted(generated_project, tmp_path, credentials, named):
+    """Credentials without `UV_DEFAULT_INDEX` hand nothing on, exchange nothing, and name the missing variable."""
+    project, cell = generated_project
+    netrc = tmp_path / 'netrc'
+    helpers = index_helpers(project, cell, {**credentials, 'NETRC': str(netrc)})
+    assert helpers['build_environment']() == {}
+    helpers['login'](None)
+    assert helpers['requests'] == [], 'a token was minted for an index nobody fetches from'
+    assert not netrc.exists()
+    warning = f'Warning: {named} set but UV_DEFAULT_INDEX is not, so no index credentials are used. '
+    warning += 'A lock that names the fenced index fails with 401 on its first package.'
+    assert helpers['printed'] == [warning, warning, 'No fenced index configured; nothing to log in to.']
+    assert not [line for line in helpers['printed'] if 'personal-token' in line or 'jwt' in line]
 
 
 def test_credentials_already_set_win_and_need_no_exchange(generated_project):

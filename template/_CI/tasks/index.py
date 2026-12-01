@@ -177,10 +177,40 @@ def index_login() -> IndexLogin | None:
     return IndexLogin(f'{project}-ci', token)
 
 
+def credential_source() -> str:
+    """Return the variables that would supply index credentials, or '' when none are set."""
+    if setting('INDEX_PASSWORD'):
+        return 'INDEX_PASSWORD is'
+    if setting('JFROG_URL') and setting('JFROG_PROJECT'):
+        return 'JFROG_URL and JFROG_PROJECT are'
+    return ''
+
+
+def configured_index_url() -> str:
+    """Return `index_url`, warning when credentials are configured for an index that is not.
+
+    Without an index URL nothing is minted and nothing is handed on, which is right in the
+    open. Behind a fence it means ``UV_DEFAULT_INDEX`` did not reach the job, and a lock that
+    names the fenced index then fetches anonymously and fails with a 401 that says nothing about
+    the cause, so the job names the missing variable before that happens.
+    """
+    url, source = index_url(), credential_source()
+    if not url and source:
+        print(
+            f'Warning: {source} set but UV_DEFAULT_INDEX is not, so no index credentials are used. '
+            'A lock that names the fenced index fails with 401 on its first package.'
+        )
+    return url
+
+
 def build_environment() -> dict[str, str]:
-    """Return the credential arguments of `Dockerfile.deps` by name, empty where there is no fence."""
-    url, credentials = index_url(), index_login()
-    if not url or credentials is None:
+    """Return the credential arguments of `Dockerfile.deps` by name, empty where there is no fence.
+
+    No index URL means no exchange: a token minted for an index nobody fetches from is dropped.
+    """
+    url = configured_index_url()
+    credentials = index_login() if url else None
+    if credentials is None:
         return {}
     return dict(zip(DEPS_IMAGE_BUILD_ARGS, (url, credentials.username, credentials.password), strict=True))
 
@@ -258,9 +288,9 @@ def login(context: Context) -> None:  # noqa: ARG001 — invoke always passes a 
     job installing uv. Prints where it logged in, never what with. In the open there is no
     index, nothing is minted and nothing is written (ADR-0064).
     """
-    url = index_url()
+    url = configured_index_url()
     credentials = index_login() if url else None
-    if not url or credentials is None:
+    if credentials is None:
         print('No fenced index configured; nothing to log in to.')
         return
     host = index_host(url)

@@ -147,9 +147,11 @@ trace.
 
 When a job fails instead, the first line of the failure names the half-set state, and the
 reference lists what each one means: `No fenced index configured; nothing to log in to.` means
-`UV_DEFAULT_INDEX` did not reach the job; a 401 on the first package means the index is set
-and nothing minted credentials, which is the audience or the project key missing; a failed
-exchange prints Artifactory's answer, which names a provider or audience it does not know.
+`UV_DEFAULT_INDEX` did not reach the job, and a warning before it that names `UV_DEFAULT_INDEX`
+means the credentials did reach it; a 401 on the first package with no such warning means the
+index is set and nothing minted credentials, which is the audience or the project key missing;
+a failed exchange prints Artifactory's answer, which names a provider or audience it does not
+know.
 
 ## Step 7 — Release into Artifactory
 
