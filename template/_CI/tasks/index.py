@@ -256,9 +256,10 @@ def login(context: Context) -> None:  # noqa: ARG001 — invoke always passes a 
     tox-uv and pip, all of which read it, authenticate for the rest of the job: the tox matrix
     installing every interpreter's environment, `uv build` fetching the build backend, the plan
     job installing uv. Prints where it logged in, never what with. In the open there is no
-    index and nothing is written (ADR-0064).
+    index, nothing is minted and nothing is written (ADR-0064).
     """
-    url, credentials = index_url(), index_login()
+    url = index_url()
+    credentials = index_login() if url else None
     if not url or credentials is None:
         print('No fenced index configured; nothing to log in to.')
         return

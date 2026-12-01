@@ -14,8 +14,9 @@ import re
 import urllib.error
 import urllib.request
 from http import HTTPStatus
-from typing import NamedTuple
-from urllib.parse import urlencode
+from http.client import HTTPMessage
+from typing import IO, NamedTuple
+from urllib.parse import urlencode, urlsplit
 
 MANIFEST_TYPES = (
     'application/vnd.oci.image.manifest.v1+json, '
@@ -35,6 +36,35 @@ TIMEOUT_SECONDS = 30
 
 class RegistryError(RuntimeError):
     """The registry did not answer in a way the audit can read."""
+
+
+class CrossHostRedirect(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect, leaving the bearer token behind when it goes to another host.
+
+    A registry answers a blob request with a redirect to the object store that holds the
+    bytes, a presigned URL on another host; GitLab's does. The store authorises the URL
+    itself and refuses a request that also carries an `Authorization` header, so the header
+    stays with the registry, as the container engines leave it. A redirect within the
+    registry's own host keeps it.
+    """
+
+    def redirect_request(  # noqa: PLR0913, PLR0917 — urllib's own signature
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        """Build the redirected request, without the token when the host changes."""
+        request = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if request is not None and urlsplit(newurl).hostname != urlsplit(req.full_url).hostname:
+            request.remove_header('Authorization')
+        return request
+
+
+OPENER = urllib.request.build_opener(CrossHostRedirect)
 
 
 class ImageReference(NamedTuple):
@@ -66,7 +96,7 @@ def read(url: str, headers: dict[str, str]) -> bytes:
         msg = f'refusing to talk to a registry over anything but https: {url}'
         raise RegistryError(msg)
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 — https enforced above
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
+    with OPENER.open(request, timeout=TIMEOUT_SECONDS) as response:
         return response.read()
 
 

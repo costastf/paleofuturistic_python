@@ -66,7 +66,7 @@ is set, including the half-set states that fail in a way the log does not explai
 
 | Target | Unset | Set |
 | --- | --- | --- |
-| GitLab | Every job resolves from PyPI. The plan job hands the kaniko job no credentials even when the `JFROG_*` variables are set, and `index.login` says there is no fenced index: the index is what the credentials are for. | Every uv call in every job resolves from the index. `index.login` writes a netrc for its host, the builder stage gets it as `INDEX_URL`, and the base image's registry is matched against its host. |
+| GitLab | Every job resolves from PyPI. The plan job hands the kaniko job no credentials even when the `JFROG_*` variables are set, and `index.login` mints nothing and says there is no fenced index: the index is what the credentials are for. | Every uv call in every job resolves from the index. `index.login` writes a netrc for its host, the builder stage gets it as `INDEX_URL`, and the base image's registry is matched against its host. |
 | GitHub | The same: PyPI everywhere, no credentials minted, `index.login` a no-op. | The same as GitLab; the build job's `INDEX_URL` is this value. |
 | Your machine | PyPI, for `uv sync`, `uv lock` and every task. | Every uv command uses the index; `uv auth login` pairs with its host. |
 | Generation | The lock is resolved against PyPI and records `pypi.org` and `files.pythonhosted.org` for every package. | The lock records the index and its file URLs. A project generated in the open and moved behind the fence, or the reverse, has a lock the other side cannot install from: `uv sync --frozen` in the deps image fetches the recorded URLs. Relock with `uv lock` under the new variable, or `develop.refresh-deps` to move the pins too. |
