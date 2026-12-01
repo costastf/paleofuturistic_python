@@ -16,6 +16,7 @@ repos:
         name: Lint commit message (commitizen)
         description: "Example: feat: added new feature"
         # pre-commit appends the message file, and invoke reads it as the option's value.
+        # Equivalent to `./workflow.cmd lint.commitizen --commit-msg-file <file>` typed in a terminal.
         entry: uv run python _CI/lib/vendor/bin/invoke --search-root _CI lint.commitizen --commit-msg-file
         language: system
         pass_filenames: true
@@ -44,6 +45,7 @@ repos:
       # `verify` makes without a flag.
       - id: staged
         name: Check staged files (formatting, ruff, pyproject, pylint, complexipy)
+        # Equivalent to `./workflow.cmd verify.staged` typed in a terminal.
         entry: uv run python _CI/lib/vendor/bin/invoke --search-root _CI verify.staged
         language: system
         pass_filenames: false
@@ -74,12 +76,14 @@ repos:
       # absence.
       - id: verify
         name: Verify (ty (types), commit messages (commitizen), docs build, pyscn, test matrix, wheel, derived files)
+        # Equivalent to `./workflow.cmd verify` typed in a terminal.
         entry: uv run python _CI/lib/vendor/bin/invoke --search-root _CI verify
         language: system
         pass_filenames: false
         stages: [pre-push]
       - id: security-overrides
         name: Validate .security-overrides
+        # Equivalent to `./workflow.cmd secure.validate-overrides` typed in a terminal.
         entry: uv run python _CI/lib/vendor/bin/invoke --search-root _CI secure.validate-overrides
         language: system
         pass_filenames: false
