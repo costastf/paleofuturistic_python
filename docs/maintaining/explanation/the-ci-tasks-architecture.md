@@ -37,6 +37,17 @@ the task package. uv creates and syncs the virtualenv on the way through; the ve
 means there is nothing to install first. No global installs, and no second copy of the
 launcher to keep in step.
 
+The pre-commit hooks are the one place that runs the launcher's command rather than the
+launcher. pre-commit does not hand an entry to a shell: it reads the shebang of the entry's
+first word and starts that interpreter, so `./workflow.cmd verify` becomes
+`/bin/sh ./workflow.cmd verify`, which runs on macOS, Linux and WSL and fails on Windows
+with `Executable /bin/sh not found`. Wrapping the entry in `sh -c` helps only where git put its
+own `sh` on PATH, which is a hook started by `git commit` and not a `pre-commit run` typed in
+PowerShell. So each entry in `.pre-commit-config.yaml` is the launcher's sh line, `uv run
+python _CI/lib/vendor/bin/invoke --search-root _CI`, followed by the task, and `uv` resolves
+on every system the launcher works on at all. An invariant reads that line from the launcher
+and holds every hook to it, so the copy cannot drift.
+
 ## Module structure
 
 ```

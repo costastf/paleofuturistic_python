@@ -26,6 +26,8 @@ from .support import (
     function_source,
     github_jobs,
     github_workflows,
+    hook_invoking,
+    invoked_task,
     load_generated_configuration,
     load_generated_shared,
     parameter_defaults,
@@ -349,7 +351,8 @@ def test_fork_pull_requests_run_the_same_gate_on_the_runners_image(generated_pro
         'the image build runs on a pull request event, whose token cannot push it'
     )
     container, fork = fork_pair(workflow, 'verify', 'verify-from-fork')
-    gate = next(hook for hook in pre_commit_hooks(project) if hook['id'] == 'verify')['entry']
+    # The hook starts the launcher's command and CI the launcher (ADR-0069); the task is the same.
+    gate = f'./workflow.cmd {invoked_task(hook_invoking(project, "verify"))}'
     assert gate in run_commands(container)
     assert gate in run_commands(fork), f'the fork job runs {run_commands(fork)}, not the gate'
 
@@ -955,17 +958,20 @@ def test_ci_hands_the_commit_check_the_range_it_cannot_infer(generated_project):
 
 
 def test_ci_runs_the_same_gate_as_the_pre_push_hook(generated_project):
-    """CI's verify job runs the identical command the pre-push hook does.
+    """CI's verify job runs the task the pre-push hook runs, bare, through the launcher.
 
     This is the property that stops local and remote from disagreeing: a badge that is stale in
     the pipeline would have failed the push, so the pipeline is a backstop rather than the
     place you first hear about it. CI cannot commit a refresh either way — the checkout is
     credential-less and the token is read-only — so failing with the fix command is all it can
-    usefully do.
+    usefully do. The hook starts the launcher's command rather than the launcher (ADR-0069),
+    so what is compared is the task and the absence of flags, not the string.
     """
     project, cell = generated_project
     gate = next(hook for hook in pre_commit_hooks(project) if hook['id'] == 'verify')
-    command = gate['entry']
+    task = invoked_task(gate)
+    assert gate['entry'].endswith(f' {task}'), f'the hook gives the gate a flag: {gate["entry"]!r}'
+    command = f'./workflow.cmd {task}'
     if cell['git_hosting_service'] == 'github':
         workflow = yaml.safe_load(
             (project / '.github' / 'workflows' / 'continuous-integration.yaml').read_text(encoding='utf-8')

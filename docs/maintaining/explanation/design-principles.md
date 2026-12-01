@@ -23,8 +23,10 @@ The **QA gate** is not a command; it is the role a command plays. `verify` with 
 runs every check, compares every derived value against what the tools just measured, writes nothing,
 and exits non-zero if anything is wrong or out of date. "The gate" is the short form used from here
 on; the individual tools it runs — `format`, `lint`, `test`, `grade`, `build` — are the QA checks. That is what the pre-push hook runs and what
-the CI pipeline runs, character for character. The commit hook runs the part of the same declaration
-that can be judged from the files you staged.
+the CI pipeline runs, the same task with no flag either way. The commit hook runs the part of the same declaration
+that can be judged from the files you staged. The hooks start the launcher's own command rather
+than the launcher, because pre-commit runs an entry through its shebang's interpreter and
+`/bin/sh` is not on a Windows machine; [The CI tasks architecture](the-ci-tasks-architecture.md) has the detail.
 
 Give `verify` the `--write` flag and it stops being a gate: the same steps run, but the derived
 files are updated instead of compared.
