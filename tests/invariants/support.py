@@ -545,11 +545,14 @@ def hook_stages(hook):
 def launcher_command(project):
     """Return the command `workflow.cmd` runs on sh, which every hook entry starts with (ADR-0069).
 
-    Read from the launcher's own line, `: ; exec <command> "$@"`, so the hooks are held to
-    the launcher as shipped rather than to a copy of it kept here.
+    Read from the launcher's own sh line, `: ; …; exec <command> "$@"`, so the hooks are held
+    to the launcher as shipped rather than to a copy of it kept here. The statements before
+    `exec` (clearing `VIRTUAL_ENV`, defaulting to `--list`) are the launcher's alone: a hook
+    always names its task.
     """
-    line = (project / 'workflow.cmd').read_text(encoding='utf-8').splitlines()[1]
-    match = re.fullmatch(r': ; exec (.+) "\$@"', line)
+    lines = (project / 'workflow.cmd').read_text(encoding='utf-8').splitlines()
+    line = next((line for line in lines if line.startswith(': ;')), '')
+    match = re.search(r'(?:^: |; )exec (.+) "\$@"$', line)
     assert match, f'the launcher no longer has the sh line the hooks are derived from: {line!r}'
     return match.group(1)
 

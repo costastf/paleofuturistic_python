@@ -575,6 +575,20 @@ def test_both_vendored_trees_are_identical():
     assert not differing, f'vendored files differ between the two trees: {differing}'
 
 
+def test_both_launchers_are_identical():
+    """This repository and the template ship upstream's `workflow.cmd`, byte for byte (ADR-0070).
+
+    `maintain.sync-vendor` copies it into both, as it does the vendored tree. A hand edit to
+    one copy, such as putting back the shebang, would make `./workflow.cmd` behave differently
+    in a generated project from the repository that produced it.
+    """
+    parent = (REPO_ROOT / 'workflow.cmd').read_bytes()
+    template = (REPO_ROOT / 'template' / 'workflow.cmd').read_bytes()
+    assert parent == template, (
+        'workflow.cmd differs from template/workflow.cmd; run `./workflow.cmd maintain.sync-vendor`'
+    )
+
+
 def test_vendored_invoke_records_an_immutable_pin():
     """The vendored tree names the exact upstream commit it came from.
 
