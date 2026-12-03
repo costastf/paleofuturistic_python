@@ -38,11 +38,11 @@ invoke itself is not here; `_CI/lib/vendor.txt` records it.
    ```
 
    It downloads the pinned commit and replaces `vendor/`, `vendor.txt` and `patches/` in both
-   trees. `vendor.txt`'s `# via` attribution is rewritten to this repository's own `_CI`
+   trees, and `workflow.cmd` in both projects. `vendor.txt`'s `# via` attribution is rewritten to this repository's own `_CI`
    package name; nothing else is edited.
 
-4. Read `git diff --stat`. Only files under the two `_CI/lib/` trees should have changed, and
-   both trees identically.
+4. Read `git diff --stat`. Only files under the two `_CI/lib/` trees and the two `workflow.cmd`
+   copies should have changed, each pair identically.
 
 5. Run the full verification: `./workflow.cmd lint`, `./workflow.cmd test.invariants`,
    `./workflow.cmd test`, `./workflow.cmd test.combo --git-hosting-service gitlab` and

@@ -106,3 +106,4 @@ anywhere in the repository resolves to a file.
 | [ADR-0067](0067-gitlab-runs-merge-request-pipelines-and-one-pipeline-per-commit.md) | GitLab runs merge request pipelines, and one pipeline per commit |
 | [ADR-0068](0068-every-command-a-task-runs-writes-utf-8.md) | Every command a task runs writes UTF-8 |
 | [ADR-0069](0069-hooks-run-the-launchers-command-not-the-launcher.md) | Hooks run the launcher's command, not the launcher |
+| [ADR-0070](0070-the-launcher-is-upstreams-and-has-no-shebang.md) | The launcher is upstream's, and has no shebang |

@@ -176,6 +176,12 @@ VENDOR_DESTINATIONS = (
 # version string), so a tree without them cannot be rebuilt or explained. The whole directory
 # is copied, so a patch upstream adds arrives without a change here.
 VENDOR_ARTEFACTS = ('vendor', 'vendor.txt', 'patches')
+# Upstream's launcher, copied verbatim to this repository's root and the template's, so the
+# command a person types behaves as upstream documents it (ADR-0070).
+LAUNCHER_DESTINATIONS = (
+    PROJECT_ROOT_DIRECTORY / 'workflow.cmd',
+    PROJECT_ROOT_DIRECTORY / 'template' / 'workflow.cmd',
+)
 
 
 def vendored_invoke_pin() -> dict:
@@ -203,6 +209,16 @@ def extract_vendor_tree(archive: Path, destination: Path) -> int:
                 replace_artefact(source / artefact, destination / artefact)
             retarget_manifest(destination, upstream_name=project_name(Path(unpacked) / root / '_CI'))
     return sum(1 for path in (destination / 'vendor').rglob('*') if path.is_file())
+
+
+def extract_launcher(archive: Path) -> None:
+    """Put the `workflow.cmd` inside `archive` at every launcher destination, mode bits included."""
+    with tarfile.open(archive) as tar:
+        root = tar.getnames()[0].split('/')[0]
+        with tempfile.TemporaryDirectory() as unpacked:
+            tar.extract(f'{root}/workflow.cmd', unpacked, filter='data')
+            for destination in LAUNCHER_DESTINATIONS:
+                replace_artefact(Path(unpacked) / root / 'workflow.cmd', destination)
 
 
 def replace_artefact(origin: Path, target: Path) -> None:
@@ -409,7 +425,7 @@ def sync_docs(context: Context, write: bool = False) -> None:  # noqa: ARG001
 
 @task(name='sync-vendor')
 def sync_vendor(context: Context) -> None:
-    """Refresh both vendored invoke trees from the pinned upstream commit.
+    """Refresh both vendored invoke trees and both launchers from the pinned upstream commit.
 
     The tree is built by schubergphilis/vendored_invoke and copied in verbatim — editing it
     here would silently detach it from the source it is supposed to mirror. Both copies move
@@ -436,4 +452,7 @@ def sync_vendor(context: Context) -> None:
         for destination in VENDOR_DESTINATIONS:
             count = extract_vendor_tree(archive, destination)
             print(f'  {destination.relative_to(PROJECT_ROOT_DIRECTORY)}/vendor -> {count} files')
+        extract_launcher(archive)
+        for destination in LAUNCHER_DESTINATIONS:
+            print(f'  {destination.relative_to(PROJECT_ROOT_DIRECTORY)}')
     print(emojize_message(f'Vendored invoke synced to {pin["version"]}.'))

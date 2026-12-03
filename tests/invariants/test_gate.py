@@ -1165,8 +1165,9 @@ def keyword_only(function):
 def test_every_hook_runs_the_launchers_command_and_no_shell(generated_project):
     """Each hook entry is the launcher's own sh line plus the task: no `./workflow.cmd`, no `sh -c` (ADR-0069).
 
-    pre-commit starts an entry through the shebang of its first word, so `./workflow.cmd …`
-    becomes `/bin/sh ./workflow.cmd …` and fails on Windows, where no `/bin/sh` exists. The
+    pre-commit starts an entry through the shebang of its first word. A launcher with
+    `#!/bin/sh` became `/bin/sh ./workflow.cmd …` and failed on Windows, where no `/bin/sh`
+    exists; one without a shebang is exec'd directly and refused everywhere (ADR-0070). The
     first project worked on from Windows wrapped every entry in `sh -c`, which works for a hook
     `git commit` starts, since git puts its own `sh` on PATH there, and not for a
     `pre-commit run` typed in PowerShell. `uv` is on PATH wherever the launcher works at all,
