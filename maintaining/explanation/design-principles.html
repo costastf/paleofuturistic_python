@@ -497,6 +497,10 @@
 <li>
     <a href="../decisions/0069-hooks-run-the-launchers-command-not-the-launcher.html" class="dropdown-item">ADR-0069 Hooks run the launcher's command, not the launcher</a>
 </li>
+            
+<li>
+    <a href="../decisions/0070-the-launcher-is-upstreams-and-has-no-shebang.html" class="dropdown-item">ADR-0070 The launcher is upstream's, and has no shebang</a>
+</li>
     </ul>
   </li>
                                 </ul>
@@ -966,6 +970,9 @@
             <li class="nav-item">
                 <a href="../decisions/0069-hooks-run-the-launchers-command-not-the-launcher.html" class="nav-link">ADR-0069 Hooks run the launcher's command, not the launcher</a>
             </li>
+            <li class="nav-item">
+                <a href="../decisions/0070-the-launcher-is-upstreams-and-has-no-shebang.html" class="nav-link">ADR-0070 The launcher is upstream's, and has no shebang</a>
+            </li>
                     </ul>
                 </details>
             </li>
@@ -1059,8 +1066,8 @@ and exits non-zero if anything is wrong or out of date. "The gate" is the short 
 on; the individual tools it runs — <code>format</code>, <code>lint</code>, <code>test</code>, <code>grade</code>, <code>build</code> — are the QA checks. That is what the pre-push hook runs and what
 the CI pipeline runs, the same task with no flag either way. The commit hook runs the part of the same declaration
 that can be judged from the files you staged. The hooks start the launcher's own command rather
-than the launcher, because pre-commit runs an entry through its shebang's interpreter and
-<code>/bin/sh</code> is not on a Windows machine; <a href="the-ci-tasks-architecture.html">The CI tasks architecture</a> has the detail.</p>
+than the launcher, because pre-commit runs an entry through its shebang's interpreter, or execs it
+directly when it has none, and the launcher works under neither on every system; <a href="the-ci-tasks-architecture.html">The CI tasks architecture</a> has the detail.</p>
 <p>Give <code>verify</code> the <code>--write</code> flag and it stops being a gate: the same steps run, but the derived
 files are updated instead of compared.</p>
 <p>Eight rules hold this together, and they fall into two kinds. The first kind is about how the checks

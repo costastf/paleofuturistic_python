@@ -497,6 +497,10 @@
 <li>
     <a href="0069-hooks-run-the-launchers-command-not-the-launcher.html" class="dropdown-item active" aria-current="page">ADR-0069 Hooks run the launcher's command, not the launcher</a>
 </li>
+            
+<li>
+    <a href="0070-the-launcher-is-upstreams-and-has-no-shebang.html" class="dropdown-item">ADR-0070 The launcher is upstream's, and has no shebang</a>
+</li>
     </ul>
   </li>
                                 </ul>
@@ -515,7 +519,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a rel="next" class="nav-link disabled">
+                                <a rel="next" href="0070-the-launcher-is-upstreams-and-has-no-shebang.html" class="nav-link">
                                     Next <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
@@ -966,6 +970,9 @@
             <li class="nav-item">
                 <a href="0069-hooks-run-the-launchers-command-not-the-launcher.html" class="nav-link active fw-bold">ADR-0069 Hooks run the launcher's command, not the launcher</a>
             </li>
+            <li class="nav-item">
+                <a href="0070-the-launcher-is-upstreams-and-has-no-shebang.html" class="nav-link">ADR-0070 The launcher is upstream's, and has no shebang</a>
+            </li>
                     </ul>
                 </details>
             </li>
@@ -1054,6 +1061,8 @@ none. The pipeline runs it through the launcher and the hook one layer down.</p>
 <h2 id="references">References</h2>
 <ul>
 <li><a href="0003-vendored-invoke-behind-one-launcher.html">ADR-0003</a>, the launcher and its sh line.</li>
+<li><a href="0070-the-launcher-is-upstreams-and-has-no-shebang.html">ADR-0070</a>, which dropped the shebang
+  this record kept.</li>
 <li><a href="0022-one-commit-stage-hook-and-no-filter-on-pre-push.html">ADR-0022</a>, which gave the
   staged hook its filename-free entry.</li>
 <li><a href="0068-every-command-a-task-runs-writes-utf-8.html">ADR-0068</a>, the other Windows finding from

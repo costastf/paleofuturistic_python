@@ -497,6 +497,10 @@
 <li>
     <a href="../decisions/0069-hooks-run-the-launchers-command-not-the-launcher.html" class="dropdown-item">ADR-0069 Hooks run the launcher's command, not the launcher</a>
 </li>
+            
+<li>
+    <a href="../decisions/0070-the-launcher-is-upstreams-and-has-no-shebang.html" class="dropdown-item">ADR-0070 The launcher is upstream's, and has no shebang</a>
+</li>
     </ul>
   </li>
                                 </ul>
@@ -966,6 +970,9 @@
             <li class="nav-item">
                 <a href="../decisions/0069-hooks-run-the-launchers-command-not-the-launcher.html" class="nav-link">ADR-0069 Hooks run the launcher's command, not the launcher</a>
             </li>
+            <li class="nav-item">
+                <a href="../decisions/0070-the-launcher-is-upstreams-and-has-no-shebang.html" class="nav-link">ADR-0070 The launcher is upstream's, and has no shebang</a>
+            </li>
                     </ul>
                 </details>
             </li>
@@ -1031,12 +1038,12 @@ invoke itself is not here; <code>_CI/lib/vendor.txt</code> records it.</p>
 </ol>
 <pre class="highlight"><code class="language-bash">./workflow.cmd maintain.sync-vendor</code></pre>
 <p>It downloads the pinned commit and replaces <code>vendor/</code>, <code>vendor.txt</code> and <code>patches/</code> in both
-   trees. <code>vendor.txt</code>'s <code># via</code> attribution is rewritten to this repository's own <code>_CI</code>
+   trees, and <code>workflow.cmd</code> in both projects. <code>vendor.txt</code>'s <code># via</code> attribution is rewritten to this repository's own <code>_CI</code>
    package name; nothing else is edited.</p>
 <ol>
 <li>
-<p>Read <code>git diff --stat</code>. Only files under the two <code>_CI/lib/</code> trees should have changed, and
-   both trees identically.</p>
+<p>Read <code>git diff --stat</code>. Only files under the two <code>_CI/lib/</code> trees and the two <code>workflow.cmd</code>
+   copies should have changed, each pair identically.</p>
 </li>
 <li>
 <p>Run the full verification: <code>./workflow.cmd lint</code>, <code>./workflow.cmd test.invariants</code>,

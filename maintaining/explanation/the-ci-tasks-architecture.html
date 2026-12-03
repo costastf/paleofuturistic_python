@@ -497,6 +497,10 @@
 <li>
     <a href="../decisions/0069-hooks-run-the-launchers-command-not-the-launcher.html" class="dropdown-item">ADR-0069 Hooks run the launcher's command, not the launcher</a>
 </li>
+            
+<li>
+    <a href="../decisions/0070-the-launcher-is-upstreams-and-has-no-shebang.html" class="dropdown-item">ADR-0070 The launcher is upstream's, and has no shebang</a>
+</li>
     </ul>
   </li>
                                 </ul>
@@ -966,6 +970,9 @@
             <li class="nav-item">
                 <a href="../decisions/0069-hooks-run-the-launchers-command-not-the-launcher.html" class="nav-link">ADR-0069 Hooks run the launcher's command, not the launcher</a>
             </li>
+            <li class="nav-item">
+                <a href="../decisions/0070-the-launcher-is-upstreams-and-has-no-shebang.html" class="nav-link">ADR-0070 The launcher is upstream's, and has no shebang</a>
+            </li>
                     </ul>
                 </details>
             </li>
@@ -1055,27 +1062,39 @@
 </table>
 <p>The deciding factor was vendoring: a fresh clone runs <code>./workflow.cmd …</code> immediately, no <code>pip install invoke</code> step. Invoke + its deps live committed under <code>_CI/lib/vendor/</code>.</p>
 <h2 id="the-polyglot-launcher">The polyglot launcher</h2>
-<p><code>workflow.cmd</code> is a single script that both sh and Windows cmd read as valid — three lines,
-each doing different work depending on who is reading:</p>
-<pre class="highlight"><code class="language-sh">#!/bin/sh
-: ; exec uv run python _CI/lib/vendor/bin/invoke --search-root _CI "$@"
-@uv run python _CI\lib\vendor\bin\invoke --search-root _CI %*</code></pre>
-<p>The trick is line 2, and it hinges on <code>:</code> meaning two different things:</p>
+<p><code>workflow.cmd</code> is a single script that both sh and Windows cmd read as valid. It comes from
+<a href="https://github.com/schubergphilis/vendored_invoke">vendored_invoke</a> with the vendored tree,
+copied in by <code>maintain.sync-vendor</code>, and is not edited here:</p>
+<pre class="highlight"><code class="language-sh">: ; unset VIRTUAL_ENV; [ $# -gt 0 ] || set -- --list; exec uv run python _CI/lib/vendor/bin/invoke --search-root _CI "$@"
+@setlocal
+@set "VIRTUAL_ENV="
+@set WORKFLOW_ARGS=%*
+@if not defined WORKFLOW_ARGS set WORKFLOW_ARGS=--list
+@uv run python _CI\lib\vendor\bin\invoke --search-root _CI %WORKFLOW_ARGS%</code></pre>
+<p>The trick is line 1, and it hinges on <code>:</code> meaning two different things:</p>
 <ul>
 <li><strong>sh</strong> treats <code>:</code> as the do-nothing builtin, runs the rest of the line, and <code>exec</code> replaces
-  the shell process — so line 3 is never reached. The Windows line is dead code to sh.</li>
-<li><strong>cmd</strong> treats a line starting with <code>:</code> as a <em>label</em>, so it skips line 2 entirely and falls
-  through to line 3, which carries the backslash paths and <code>%*</code> that cmd needs.</li>
+  the shell process, so the lines after it are never reached. They are dead code to sh.</li>
+<li><strong>cmd</strong> treats a line starting with <code>:</code> as a <em>label</em>, so it skips line 1 entirely and runs
+  the rest, which carries the backslash paths and <code>%*</code> that cmd needs. <code>setlocal</code> keeps what
+  it sets out of the calling shell.</li>
 </ul>
-<p>Both routes end up running the same vendored Invoke, with <code>--search-root _CI</code> pointing it at
-the task package. uv creates and syncs the virtualenv on the way through; the vendored Invoke
-means there is nothing to install first. No global installs, and no second copy of the
-launcher to keep in step.</p>
+<p>Both sides clear <code>VIRTUAL_ENV</code>, so a virtualenv activated for some other project does not make
+uv warn about a mismatch, and both run <code>--list</code> when given no arguments, so <code>./workflow.cmd</code>
+on its own shows the tasks. Both routes end up running the same vendored Invoke, with
+<code>--search-root _CI</code> pointing it at the task package. uv creates and syncs the virtualenv on
+the way through; the vendored Invoke means there is nothing to install first. No global
+installs, and no second copy of the launcher to keep in step.</p>
+<p>The file has no shebang (<a href="../decisions/0070-the-launcher-is-upstreams-and-has-no-shebang.html">ADR-0070</a>). Typed into bash, zsh or sh, and run by the pipelines and
+the template's own matrix through a shell, it falls back to <code>sh</code>, which is every way it is
+run. Something that execs it directly, such as Python's <code>subprocess.run(['./workflow.cmd'])</code>,
+gets <code>Exec format error</code>; run it through a shell instead.</p>
 <p>The pre-commit hooks are the one place that runs the launcher's command rather than the
 launcher. pre-commit does not hand an entry to a shell: it reads the shebang of the entry's
-first word and starts that interpreter, so <code>./workflow.cmd verify</code> becomes
-<code>/bin/sh ./workflow.cmd verify</code>, which runs on macOS, Linux and WSL and fails on Windows
-with <code>Executable /bin/sh not found</code>. Wrapping the entry in <code>sh -c</code> helps only where git put its
+first word and starts that interpreter, or execs the file itself when there is none. With
+<code>#!/bin/sh</code>, <code>./workflow.cmd verify</code> became <code>/bin/sh ./workflow.cmd verify</code>, which runs on
+macOS, Linux and WSL and fails on Windows with <code>Executable /bin/sh not found</code>; without a
+shebang, the kernel refuses the file everywhere. Wrapping the entry in <code>sh -c</code> helps only where git put its
 own <code>sh</code> on PATH, which is a hook started by <code>git commit</code> and not a <code>pre-commit run</code> typed in
 PowerShell. So each entry in <code>.pre-commit-config.yaml</code> is the launcher's sh line, <code>uv run
 python _CI/lib/vendor/bin/invoke --search-root _CI</code>, followed by the task, and <code>uv</code> resolves
