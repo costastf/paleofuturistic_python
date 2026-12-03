@@ -59,6 +59,8 @@ none. The pipeline runs it through the launcher and the hook one layer down.
 ## References
 
 - [ADR-0003](0003-vendored-invoke-behind-one-launcher.md), the launcher and its sh line.
+- [ADR-0070](0070-the-launcher-is-upstreams-and-has-no-shebang.md), which dropped the shebang
+  this record kept.
 - [ADR-0022](0022-one-commit-stage-hook-and-no-filter-on-pre-push.md), which gave the
   staged hook its filename-free entry.
 - [ADR-0068](0068-every-command-a-task-runs-writes-utf-8.md), the other Windows finding from
